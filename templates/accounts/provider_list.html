@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Prestataires · Global Service Congo{% endblock %}
+{% block description %}Trouvez un freelance ou une entreprise en RDC : électricité, développement web, design, traduction, cours… Paiement protégé jusqu'à validation.{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h1 class="section-title">Prestataires</h1>
+      <p class="section-lead mt-2">{{ paginator.count }} prestataire{{ paginator.count|pluralize }} trouvé{{ paginator.count|pluralize }}.</p>
+    </div>
+    {% if user.is_authenticated and user.can_publish_missions %}
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+    {% elif not user.is_authenticated %}
+      <a href="{% url 'accounts:signup' 'client' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="glass filter-bar" role="search">
+    <div class="input-wrap">
+      <span class="input-icon" aria-hidden="true">{% include "partials/_icon.html" with name="user" %}</span>
+      <label class="sr-only" for="{{ filter_form.q.id_for_label }}">Recherche</label>
+      {{ filter_form.q }}
+    </div>
+    <div class="filter-grid">
+      <div><label class="label" for="{{ filter_form.competence.id_for_label }}">Compétence</label>{{ filter_form.competence }}</div>
+      <div><label class="label" for="{{ filter_form.ville.id_for_label }}">Ville</label>{{ filter_form.ville }}</div>
+      <div><label class="label" for="{{ filter_form.type.id_for_label }}">Type</label>{{ filter_form.type }}</div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <label class="check" for="{{ filter_form.disponible.id_for_label }}">{{ filter_form.disponible }}<span>Disponibles uniquement</span></label>
+      <div class="flex gap-2">
+        {% if filtres_actifs %}<a href="{% url 'profiles:list' %}" class="btn btn-ghost">Réinitialiser</a>{% endif %}
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+      </div>
+    </div>
+  </form>
+
+  {% if prestataires %}
+    <div class="mission-grid mt-8">
+      {% for prestataire in prestataires %}{% include "accounts/_provider_card.html" %}{% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pager" aria-label="Pages">
+        {% if page_obj.has_previous %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Précédents</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Suivants →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="glass empty-state mt-8">
+      <span class="notice-icon mx-auto" style="--c: var(--gsc-b)">{% include "partials/_icon.html" with name="user" %}</span>
+      {% if filtres_actifs %}
+        <h2 class="mt-6 text-xl font-bold">Aucun prestataire ne correspond à ces filtres</h2>
+        <p class="mx-auto mt-2 max-w-[28em] text-muted">Essayez une autre compétence ou une autre ville. Vous pouvez aussi publier votre mission : les prestataires viendront à vous.</p>
+        <a href="{% url 'profiles:list' %}" class="btn btn-ghost mt-6">Voir tous les prestataires</a>
+      {% else %}
+        <h2 class="mt-6 text-xl font-bold">Les premiers prestataires arrivent</h2>
+        <p class="mx-auto mt-2 max-w-[28em] text-muted">Vous êtes freelance ou entreprise ? Créez votre profil et soyez parmi les premiers visibles.</p>
+        <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow mt-6">Créer mon profil</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
