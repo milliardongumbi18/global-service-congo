@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "locations",
     "accounts",
     "axes",
+    "anymail",
 ]
 
 MIDDLEWARE = [
@@ -132,11 +133,21 @@ AXES_CLIENT_IP_CALLABLE = "accounts.security.axes_client_ip"
 BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
 
 # --- E-mails -----------------------------------------------------------------
-# En local : les e-mails s'affichent dans le terminal. En production : un vrai service d'envoi.
+# Local : affichés dans le terminal. Production : API Brevo (Render Free bloque le SMTP).
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+ANYMAIL = {"BREVO_API_KEY": env("BREVO_API_KEY", default="")}
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Global Service Congo <no-reply@globalservicecongo.local>")
-PASSWORD_RESET_TIMEOUT = 60 * 60  # lien de réinitialisation valable 1 heure (3 jours par défaut)
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+PASSWORD_RESET_TIMEOUT = 60 * 60  # lien valable 1 heure
 
+# --- Cache (compteurs anti-abus) ---------------------------------------------
+# En base de données : partagé entre les 2 processus Gunicorn et conservé après un redémarrage
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "gsc_cache",
+    }
+}
 # Argon2 en premier : l'algorithme recommandé, conçu pour résister au cassage par carte graphique.
 # Les autres restent listés pour pouvoir lire d'anciens mots de passe.
 PASSWORD_HASHERS = [

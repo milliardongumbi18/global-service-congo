@@ -8,6 +8,18 @@ from django.views.generic import FormView, TemplateView
 from .forms import EmailAuthenticationForm, SignupForm
 from .models import User
 
+import logging
+
+from django.contrib.auth.views import PasswordResetView
+from django.urls import reverse_lazy
+
+from core.ratelimit import autoriser
+
+from .forms import GSCPasswordResetForm
+from .security import axes_client_ip
+
+logger = logging.getLogger(__name__)
+
 TYPES_PAR_ADRESSE = {
     "client": User.AccountType.CLIENT,
     "freelance": User.AccountType.FREELANCE,
