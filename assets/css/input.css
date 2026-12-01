@@ -8,7 +8,7 @@
 
 /* Fichiers où Tailwind cherche les classes utilisées */
 @source "../../templates";
-@source "../js";
+@source "../../static/js";
 
 /* « dark: » s'applique quand <html data-theme="dark"> */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
