@@ -72,17 +72,18 @@
       </button>
     </div>
 
-    {% if user.is_authenticated and user.can_publish_missions %}
-      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow w-full">Publier une mission</a>
-    {% endif %}
-
     <div class="grid gap-1">
       {% if user.is_authenticated %}
         <a class="user-menu-link {% if page == 'core:dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="grid" %}</span>Tableau de bord</a>
       {% else %}
         <a class="user-menu-link {% if page == 'core:home' %}is-active{% endif %}" href="{% url 'core:home' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="home" %}</span>Accueil</a>
       {% endif %}
-      <a class="user-menu-link {% if ns == 'missions' and page != 'missions:mine' and page != 'missions:my_applications' %}is-active{% endif %}" href="{% url 'missions:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Missions</a>
+      {% if user.is_authenticated and not user.can_apply_to_missions %}
+        {# Un client ne candidate pas : on lui montre SES missions plutôt que la liste publique #}
+        <a class="user-menu-link {% if ns == 'missions' %}is-active{% endif %}" href="{% url 'missions:mine' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Mes missions</a>
+      {% else %}
+        <a class="user-menu-link {% if ns == 'missions' and page != 'missions:mine' and page != 'missions:my_applications' %}is-active{% endif %}" href="{% url 'missions:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Missions</a>
+      {% endif %}
       <a class="user-menu-link {% if ns == 'profiles' %}is-active{% endif %}" href="{% url 'profiles:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="user" %}</span>Prestataires</a>
       {% if not user.is_authenticated %}
         <a class="user-menu-link" href="{% url 'core:home' %}#comment" data-drawer-close><span class="size-[18px]">{% include "partials/_icon.html" with name="shield" %}</span>Comment ça marche</a>
