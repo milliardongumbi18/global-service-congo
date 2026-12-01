@@ -156,4 +156,107 @@ class MissionDetailView(DetailView):
             Mission.objects.ouvertes().filter(category=mission.category)
             .exclude(pk=mission.pk).select_related("category", "city")[:3]
         )
+        user = self.request.user
+        context["candidature"] = (
+            Application.objects.filter(mission=mission, applicant=user).first() if user.is_authenticated else None
+        )
         return context
+
+
+# ============================================================== Candidatures (prestataire)
+class ApplicantRequiredMixin(LoginRequiredMixin):
+    """Connecté ET autorisé à candidater (freelance ou entreprise)."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated and not request.user.can_apply_to_missions:
+            messages.error(request, "Seuls les freelances et les entreprises peuvent candidater aux missions.")
+            return redirect("missions:list")
+        return super().dispatch(request, *args, **kwargs)
+
+
+class ApplicationCreateView(ApplicantRequiredMixin, CreateView):
+    form_class = ApplicationForm
+    template_name = "missions/application_form.html"
+    success_url = reverse_lazy("missions:my_applications")
+
+    def get_mission(self):
+        if not hasattr(self, "_mission"):
+            # Seulement une mission ouverte et non masquée, sinon 404
+            self._mission = get_object_or_404(
+                Mission.objects.ouvertes().select_related("category", "city", "owner"), pk=self.kwargs["pk"],
+            )
+        return self._mission
+
+    def refus_eventuel(self):
+        """Vérifications métier AVANT d'afficher ou d'enregistrer le formulaire."""
+        mission = self.get_mission()
+        if mission.owner_id == self.request.user.pk:
+            messages.error(self.request, "Vous ne pouvez pas candidater à votre propre mission.")
+            return redirect("missions:detail", pk=mission.pk)
+        if Application.objects.filter(mission=mission, applicant=self.request.user).exists():
+            messages.info(self.request, "Vous avez déjà candidaté à cette mission.")
+            return redirect("missions:my_applications")
+        return None
+
+    def get(self, request, *args, **kwargs):
+        return self.refus_eventuel() or super().get(request, *args, **kwargs)
+
+    def post(self, request, *args, **kwargs):
+        return self.refus_eventuel() or super().post(request, *args, **kwargs)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        mission = self.get_mission()
+        # Mission et prestataire fixés par le serveur, jamais par le formulaire
+        kwargs["instance"] = Application(mission=mission, applicant=self.request.user)
+        kwargs["mission"] = mission
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        from core.money import montant_net_prestataire
+        from django.conf import settings
+
+        context = super().get_context_data(**kwargs)
+        mission = self.get_mission()
+        context.update(
+            mission=mission,
+            commission_pct=settings.PLATFORM_FEE_PERCENT,
+            net_initial=montant_net_prestataire(mission.budget),
+        )
+        return context
+
+    def form_valid(self, form):
+        try:
+            with transaction.atomic():
+                response = super().form_valid(form)
+        except IntegrityError:
+            # Deux envois quasi simultanés : la contrainte de la base a bloqué le doublon
+            messages.info(self.request, "Vous avez déjà candidaté à cette mission.")
+            return redirect("missions:my_applications")
+        messages.success(self.request, "Candidature envoyée. Le client peut maintenant la consulter.")
+        return response
+
+
+class MyApplicationsView(ApplicantRequiredMixin, ListView):
+    template_name = "missions/my_applications.html"
+    context_object_name = "candidatures"
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Application.objects.filter(applicant=self.request.user).select_related("mission", "mission__category")
+
+
+class ApplicationWithdrawView(ApplicantRequiredMixin, View):
+    """Retirer sa candidature : POST uniquement, et seulement tant qu'elle est en attente."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        candidature = get_object_or_404(Application, pk=pk, applicant=request.user)  # protection IDOR
+        if candidature.can_be_withdrawn:
+            candidature.status = Application.Status.RETIREE
+            candidature.save(update_fields=["status", "updated_at"])
+            messages.success(request, "Votre candidature a été retirée.")
+        else:
+            messages.error(request, "Cette candidature ne peut plus être retirée.")
+        return redirect("missions:my_applications")

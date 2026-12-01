@@ -383,6 +383,7 @@
   .fact-list dt { color: var(--gsc-muted); }
   .fact-list dd { text-align: right; font-weight: 600; }
   .notice-box { padding: 12px 14px; border-radius: 12px; font-size: 14px; color: var(--gsc-muted); background: var(--gsc-surface); border: 1px solid var(--gsc-line); }
+  .net-preview { padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--gsc-g) 10%, var(--gsc-surface)); border: 1px solid color-mix(in srgb, var(--gsc-g) 30%, transparent); }
 }
 /* -------------------------------------------------------------- Animations */
 @keyframes gsc-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); } 100% { transform: translate3d(-4vw, 8vh, 0) scale(0.95); } }
