@@ -5,6 +5,7 @@ from django.db import models
 from django.utils.text import slugify
 
 from core.choices import Currency
+from core.models import TimeStampedModel
 from core.text import normaliser
 
 phone_validator = RegexValidator(
@@ -133,12 +134,6 @@ class Skill(models.Model):
 
 
 # ============================================================== Profils
-class TimeStampedModel(models.Model):
-    created_at = models.DateTimeField("créé le", auto_now_add=True)
-    updated_at = models.DateTimeField("modifié le", auto_now=True)
-
-    class Meta:
-        abstract = True
 
 
 class FreelanceProfile(TimeStampedModel):
