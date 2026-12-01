@@ -107,3 +107,23 @@ class GSCLoginView(LoginView):
 
 class GSCLogoutView(LogoutView):
     """Déconnexion uniquement par POST (protégée par le jeton CSRF)."""
+
+
+
+class GSCPasswordResetView(PasswordResetView):
+    """Mot de passe oublié, avec limite anti-abus (spam d'e-mails, épuisement du quota Brevo)."""
+
+    template_name = "accounts/password_reset_form.html"
+    email_template_name = "accounts/emails/password_reset_email.txt"
+    subject_template_name = "accounts/emails/password_reset_subject.txt"
+    form_class = GSCPasswordResetForm
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        email = form.cleaned_data["email"].strip().lower()
+        ip = axes_client_ip(self.request)
+        if not autoriser(f"reset-email:{email}", limite=3, duree=3600) or not autoriser(f"reset-ip:{ip}", limite=10, duree=3600):
+            logger.warning("Limite de demandes de réinitialisation atteinte")
+            # Même page que d'habitude : on ne révèle ni la limite ni l'existence du compte
+            return redirect(self.success_url)
+        return super().form_valid(form)

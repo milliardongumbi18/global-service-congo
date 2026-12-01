@@ -96,6 +96,7 @@ class ReinitialisationTests(TestCase):
 
     def test_panne_du_service_email_sans_erreur_500(self):
         with patch("django.contrib.auth.forms.EmailMultiAlternatives.send", side_effect=OSError("panne")):
-            with self.assertLogs("accounts.forms", level="ERROR"):
+            # Django 6 attrape lui-même l'échec d'envoi et l'enregistre dans ce journal
+            with self.assertLogs("django.contrib.auth", level="ERROR"):
                 response = self.client.post(reverse("accounts:password_reset"), {"email": "jean@exemple.cd"})
         self.assertRedirects(response, reverse("accounts:password_reset_done"))

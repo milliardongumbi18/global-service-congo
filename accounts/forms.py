@@ -1,5 +1,4 @@
 import re
-import logging
 
 from django import forms
 from django.contrib.auth.forms import (
@@ -18,8 +17,6 @@ from django.utils import timezone
 from locations.models import City, Country
 
 from .models import User
-
-logger = logging.getLogger(__name__)
 
 # ------------------------------------------------------------------ Admin
 class GSCAdminUserCreationForm(AdminUserCreationForm):
@@ -192,15 +189,6 @@ class GSCPasswordResetForm(PasswordResetForm):
         super().__init__(*args, **kwargs)
         self.fields["email"].label = "Adresse e-mail"
         self.fields["email"].widget.attrs.update({"class": "input", "autocomplete": "email"})
-
-    def send_mail(self, *args, **kwargs):
-        """Si le service d'e-mail est en panne, on n'affiche PAS d'erreur 500 :
-        l'utilisateur voit la même page que d'habitude, et l'erreur part dans les journaux."""
-        try:
-            super().send_mail(*args, **kwargs)
-        except Exception:
-            logger.exception("Échec d'envoi de l'e-mail de réinitialisation du mot de passe")
-
 
 class GSCSetPasswordForm(SetPasswordForm):
     def __init__(self, user, *args, **kwargs):
