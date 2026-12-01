@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord · Global Service Congo{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <p class="text-sm font-semibold text-muted">{{ user.get_account_type_display }}</p>
+      <h1 class="section-title mt-1">Bonjour{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
+    </div>
+    {% if client %}
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+    {% else %}
+      <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow">Trouver une mission</a>
+    {% endif %}
+  </div>
+
+  {# ============================================ Bloc CLIENT (client ou entreprise) #}
+  {% if client %}
+    {% if prestataire %}<h2 class="dash-title">Vos missions publiées</h2>{% endif %}
+    <div class="stat-grid">
+      <a href="{% url 'missions:mine' %}" class="glass stat-card" style="--c: var(--gsc-y)"><span class="stat-num">{{ client.compteurs.a_examiner }}</span><span class="stat-label">candidature{{ client.compteurs.a_examiner|pluralize }} à examiner</span></a>
+      <a href="{% url 'missions:mine' %}" class="glass stat-card" style="--c: var(--gsc-g)"><span class="stat-num">{{ client.compteurs.ouvertes }}</span><span class="stat-label">mission{{ client.compteurs.ouvertes|pluralize }} ouverte{{ client.compteurs.ouvertes|pluralize }}</span></a>
+      <a href="{% url 'missions:mine' %}" class="glass stat-card" style="--c: var(--gsc-b)"><span class="stat-num">{{ client.compteurs.en_cours }}</span><span class="stat-label">en cours</span></a>
+      <a href="{% url 'missions:mine' %}" class="glass stat-card" style="--c: var(--gsc-muted)"><span class="stat-num">{{ client.compteurs.terminees }}</span><span class="stat-label">terminée{{ client.compteurs.terminees|pluralize }}</span></a>
+    </div>
+
+    {% if client.a_traiter or client.attente_paiement %}
+      <h3 class="dash-subtitle">À faire</h3>
+      <div class="grid gap-3">
+        {% for mission in client.a_traiter %}
+          <a href="{% url 'missions:received' mission.pk %}" class="glass todo-row">
+            <span class="tag tag-yellow">{{ mission.nb_en_attente }} en attente</span>
+            <span class="min-w-0 flex-1 truncate font-semibold">{{ mission.title }}</span>
+            <span class="text-sm font-semibold text-primary">Comparer →</span>
+          </a>
+        {% endfor %}
+        {% for mission in client.attente_paiement %}
+          <a href="{% url 'missions:received' mission.pk %}" class="glass todo-row">
+            <span class="tag tag-blue">Paiement</span>
+            <span class="min-w-0 flex-1 truncate font-semibold">{{ mission.title }}</span>
+            <span class="text-sm text-muted">Bientôt disponible</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="dash-head">
+      <h3 class="dash-subtitle">Dernières missions</h3>
+      {% if client.recentes %}<a href="{% url 'missions:mine' %}" class="text-sm font-semibold text-primary hover:underline">Tout voir</a>{% endif %}
+    </div>
+    {% if client.recentes %}
+      <div class="grid gap-2">
+        {% for mission in client.recentes %}
+          <a href="{% url 'missions:detail' mission.pk %}" class="glass todo-row">
+            <span class="tag tag-{{ mission.status_color }}">{{ mission.get_status_display }}</span>
+            <span class="min-w-0 flex-1 truncate">{{ mission.title }}</span>
+            <span class="whitespace-nowrap text-sm font-semibold">{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="notice-box">Vous n'avez encore publié aucune mission. Décrivez votre besoin et recevez des propositions de prestataires.</p>
+    {% endif %}
+  {% endif %}
+
+  {# ============================================ Bloc PRESTATAIRE (freelance ou entreprise) #}
+  {% if prestataire %}
+    {% if client %}<h2 class="dash-title mt-16">Vos candidatures</h2>{% endif %}
+    <div class="stat-grid">
+      <a href="{% url 'missions:my_applications' %}" class="glass stat-card" style="--c: var(--gsc-y)"><span class="stat-num">{{ prestataire.compteurs.en_attente }}</span><span class="stat-label">candidature{{ prestataire.compteurs.en_attente|pluralize }} en attente</span></a>
+      <a href="{% url 'missions:my_applications' %}" class="glass stat-card" style="--c: var(--gsc-g)"><span class="stat-num">{{ prestataire.compteurs.acceptees }}</span><span class="stat-label">acceptée{{ prestataire.compteurs.acceptees|pluralize }}</span></a>
+    </div>
+
+    {% if prestataire.en_cours %}
+      <h3 class="dash-subtitle">Missions obtenues</h3>
+      <div class="grid gap-2">
+        {% for candidature in prestataire.en_cours %}
+          <a href="{% url 'missions:detail' candidature.mission.pk %}" class="glass todo-row">
+            <span class="tag tag-{{ candidature.mission.status_color }}">{{ candidature.mission.get_status_display }}</span>
+            <span class="min-w-0 flex-1 truncate font-semibold">{{ candidature.mission.title }}</span>
+            <span class="whitespace-nowrap text-sm">{{ candidature.net_amount|floatformat:"-2" }} {{ candidature.mission.currency }} net</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="dash-head">
+      <h3 class="dash-subtitle">Dernières candidatures</h3>
+      {% if prestataire.recentes %}<a href="{% url 'missions:my_applications' %}" class="text-sm font-semibold text-primary hover:underline">Tout voir</a>{% endif %}
+    </div>
+    {% if prestataire.recentes %}
+      <div class="grid gap-2">
+        {% for candidature in prestataire.recentes %}
+          <a href="{% url 'missions:detail' candidature.mission.pk %}" class="glass todo-row">
+            <span class="tag tag-{{ candidature.status_color }}">{{ candidature.get_status_display }}</span>
+            <span class="min-w-0 flex-1 truncate">{{ candidature.mission.title }}</span>
+            <span class="whitespace-nowrap text-sm font-semibold">{{ candidature.proposed_amount|floatformat:"-2" }} {{ candidature.mission.currency }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="notice-box">Vous n'avez encore envoyé aucune candidature.</p>
+    {% endif %}
+
+    {% if prestataire.suggestions %}
+      <div class="dash-head">
+        <h3 class="dash-subtitle">Missions pour vous</h3>
+        <a href="{% url 'missions:list' %}" class="text-sm font-semibold text-primary hover:underline">Toutes les missions</a>
+      </div>
+      <div class="mission-grid">
+        {% for mission in prestataire.suggestions %}{% include "missions/_mission_card.html" %}{% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {# Déconnexion visible ici sur téléphone (dans l'en-tête sur ordinateur) #}
+  <form method="post" action="{% url 'accounts:logout' %}" class="mt-16 text-center sm:hidden">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-ghost">Se déconnecter</button>
+  </form>
+</section>
+{% endblock %}

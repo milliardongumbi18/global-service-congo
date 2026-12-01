@@ -468,3 +468,18 @@
     .js .flow.reveal .flow-step { opacity: 1; transform: none; }
   }
 }
+
+/* -------------------------------------------------------- Tableau de bord */
+@layer components {
+  .stat-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+  .stat-card { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border-top: 3px solid var(--c); transition: transform 0.25s; }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-num { font-family: var(--gsc-font-display); font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .stat-label { font-size: 14px; color: var(--gsc-muted); }
+  .dash-title { margin-bottom: 16px; font-size: 1.35rem; font-weight: 800; }
+  .dash-subtitle { margin: 32px 0 12px; font-size: 1.05rem; font-weight: 700; }
+  .dash-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .todo-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: inherit; transition: border-color 0.25s; }
+  .todo-row:hover { border-color: color-mix(in srgb, var(--gsc-primary) 45%, var(--gsc-line)); }
+  @media (max-width: 480px) { .todo-row { flex-wrap: wrap; } .todo-row .truncate { flex-basis: 100%; order: -1; white-space: normal; } }
+}

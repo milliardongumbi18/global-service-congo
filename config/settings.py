@@ -112,7 +112,7 @@ AUTH_USER_MODEL = "accounts.User"
 
 # Pages de connexion et redirections
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "core:home"
+LOGIN_REDIRECT_URL = "core:dashboard"
 LOGOUT_REDIRECT_URL = "core:home"
 
 # Axes vérifie d'abord si la connexion est bloquée, puis Django vérifie le mot de passe

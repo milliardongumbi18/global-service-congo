@@ -36,7 +36,7 @@ class SignupTests(TestCase):
         response = self.client.post(
             reverse("accounts:signup", args=["freelance"]), self.donnees(title="Développeuse web")
         )
-        self.assertRedirects(response, reverse("core:home"))
+        self.assertRedirects(response, reverse("core:dashboard"))
         user = User.objects.get(email="grace@exemple.cd")
         self.assertEqual(user.account_type, User.AccountType.FREELANCE)
         self.assertEqual(user.phone, "+243812345678")
@@ -75,7 +75,7 @@ class SignupTests(TestCase):
         user = User.objects.create_user(email="x@x.cd", password=MOT_DE_PASSE, account_type=User.AccountType.CLIENT)
         self.client.force_login(user)
         response = self.client.get(reverse("accounts:signup_choice"))
-        self.assertRedirects(response, reverse("core:home"))
+        self.assertRedirects(response, reverse("core:dashboard"))
 
 
 class LoginLogoutTests(TestCase):
@@ -86,7 +86,7 @@ class LoginLogoutTests(TestCase):
 
     def test_connexion_insensible_aux_majuscules(self):
         response = self.client.post(reverse("accounts:login"), {"username": " JEAN@Exemple.cd ", "password": MOT_DE_PASSE})
-        self.assertRedirects(response, reverse("core:home"))
+        self.assertRedirects(response, reverse("core:dashboard"))
 
     def test_mauvais_mot_de_passe_message_vague(self):
         response = self.client.post(reverse("accounts:login"), {"username": "jean@exemple.cd", "password": "faux"})

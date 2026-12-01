@@ -49,7 +49,7 @@ class AnonymousRequiredMixin:
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("core:home")
+            return redirect("core:dashboard")
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -91,7 +91,7 @@ class SignupView(AnonymousRequiredMixin, FormView):
         user = form.save()
         login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
         messages.success(self.request, f"Bienvenue {user.first_name} ! Votre compte a été créé.")
-        return redirect("core:home")
+        return redirect("core:dashboard")
 
 
 class GSCLoginView(LoginView):
