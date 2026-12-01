@@ -298,4 +298,30 @@
       if (event.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
     });
   });
+
+  /* 16. Menu latéral gauche : ouverture, fermeture (fond, bouton, Échap, lien interne) */
+  var drawer = document.querySelector("[data-drawer]");
+  var drawerBtn = document.querySelector("[data-drawer-open]");
+  if (drawer && drawerBtn) {
+    var openDrawer = function () {
+      drawer.hidden = false;
+      document.body.classList.add("drawer-lock");
+      drawerBtn.setAttribute("aria-expanded", "true");
+      requestAnimationFrame(function () { drawer.classList.add("is-open"); });
+      var first = drawer.querySelector(".drawer-panel a, .drawer-panel button");
+      if (first) first.focus();
+    };
+    var closeDrawer = function () {
+      drawer.classList.remove("is-open");
+      document.body.classList.remove("drawer-lock");
+      drawerBtn.setAttribute("aria-expanded", "false");
+      setTimeout(function () { drawer.hidden = true; }, 300);
+      drawerBtn.focus();
+    };
+    drawerBtn.addEventListener("click", openDrawer);
+    drawer.querySelectorAll("[data-drawer-close]").forEach(function (el) { el.addEventListener("click", closeDrawer); });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !drawer.hidden) closeDrawer();
+    });
+  }
 })();

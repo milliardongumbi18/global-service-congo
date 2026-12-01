@@ -9,6 +9,11 @@
       <p class="text-sm font-semibold text-muted">{{ user.get_account_type_display }}</p>
       <h1 class="section-title mt-1">Bonjour{% if user.first_name %} {{ user.first_name }}{% endif %}</h1>
     </div>
+    {% if client %}
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+    {% else %}
+      <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow">Trouver une mission</a>
+    {% endif %}
   </div>
 
   {% if profil_incomplet %}
