@@ -288,4 +288,14 @@
     cases.forEach(function (c) { c.addEventListener("change", majCompteur); });
     majCompteur();
   });
+
+  /* 15. Menu du compte : se ferme en cliquant ailleurs ou avec Échap */
+  document.querySelectorAll("[data-user-menu]").forEach(function (menu) {
+    document.addEventListener("click", function (event) {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+    });
+  });
 })();

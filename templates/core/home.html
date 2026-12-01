@@ -4,16 +4,15 @@
 {% block title %}Global Service Congo · Freelances et entreprises de confiance en RDC{% endblock %}
 
 {% block content %}
-<section class="wrap hero-grid pb-12 pt-8 md:pb-20 md:pt-16">
+<section class="wrap hero-grid pb-10 pt-6 md:pb-20 md:pt-16">
 
   <div class="hero-text">
     <p class="pill rise"><span class="pill-dot"></span>Paiement protégé par séquestre</p>
     <h1 class="rise rise-2 mt-6 text-[clamp(2.25rem,5.4vw,3.75rem)] font-extrabold">
       Le travail bien fait, <span class="text-gradient">payé en toute confiance.</span>
     </h1>
-    <p class="rise rise-3 mt-5 max-w-[34em] text-lg text-muted">
-      Publiez une mission, comparez les propositions des freelances et des entreprises de votre ville,
-      et ne libérez le paiement qu'une fois le travail validé.
+    <p class="rise rise-3 mt-4 max-w-[30em] text-base text-muted sm:text-lg">
+      Publiez une mission, comparez les propositions, payez seulement après validation.
     </p>
   </div>
 
@@ -26,10 +25,10 @@
       </label>
       <button class="btn btn-primary" type="submit">Rechercher</button>
     </form>
-    <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+    <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
       <li class="flex items-center gap-2"><svg class="size-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Paiement bloqué jusqu'à validation</li>
-      <li class="flex items-center gap-2"><svg class="size-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Avis après chaque mission</li>
-      <li class="flex items-center gap-2"><svg class="size-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>USD ou CDF</li>
+      <li class="flex items-center gap-2"><svg class="size-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Avis vérifiés</li>
+      <li class="hidden items-center gap-2 sm:flex"><svg class="size-4 text-brand-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>USD ou CDF</li>
     </ul>
   </div>
 
@@ -82,7 +81,7 @@
 </section>
 
 {# Bande défilante des métiers (liste doublée pour une boucle sans saut) #}
-<section class="border-y border-line py-6" aria-label="Exemples de métiers proposés">
+<section class="border-y border-line py-4 sm:py-6" aria-label="Exemples de métiers proposés">
   <div class="marquee">
     <ul class="marquee-track">
       {% for metier in metiers %}<li class="chip">{{ metier }}</li>{% endfor %}
@@ -94,29 +93,29 @@
 <section id="comment" class="section">
   <div class="wrap">
     <div class="section-head reveal">
-      <h2 class="section-title">Quatre étapes, zéro mauvaise surprise</h2>
-      <p class="section-lead">Le client paie avant le début du travail, le prestataire est sûr d'être payé, et personne ne touche l'argent avant la validation.</p>
+      <h2 class="section-title">Comment ça marche</h2>
+      <p class="section-lead">Personne ne touche l'argent avant la validation.</p>
     </div>
     <ol class="route reveal">
       <li class="route-step" style="--c: var(--gsc-y)">
         <span class="route-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></span>
         <h3>Publiez</h3>
-        <p>Décrivez la mission, le budget, le délai et le lieu.</p>
+        <p>Mission, budget, délai, lieu.</p>
       </li>
       <li class="route-step" style="--c: var(--gsc-b)">
         <span class="route-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="m16 11 2 2 4-4"/></svg></span>
         <h3>Choisissez</h3>
-        <p>Comparez les propositions, échangez, acceptez la meilleure.</p>
+        <p>Comparez et acceptez la meilleure offre.</p>
       </li>
       <li class="route-step" style="--c: var(--gsc-g)">
         <span class="route-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
         <h3>Payez en séquestre</h3>
-        <p>L'argent est bloqué par GSC pendant que le travail avance.</p>
+        <p>L'argent est bloqué pendant le travail.</p>
       </li>
       <li class="route-step" style="--c: var(--gsc-r)">
         <span class="route-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></span>
         <h3>Validez et notez</h3>
-        <p>Le prestataire est payé, et chacun laisse un avis.</p>
+        <p>Le prestataire est payé, chacun laisse un avis.</p>
       </li>
     </ol>
   </div>
@@ -129,24 +128,23 @@
       <div class="section-head reveal">
         <div>
           <h2 class="section-title">Missions récentes</h2>
-          <p class="section-lead mt-3">Les dernières missions publiées sur Global Service Congo.</p>
         </div>
-        <a href="{% url 'missions:list' %}" class="btn btn-ghost">Voir toutes les missions</a>
+        <a href="{% url 'missions:list' %}" class="btn btn-ghost">Tout voir</a>
       </div>
       <div class="mission-grid">
-        {% for mission in missions_recentes %}{% include "missions/_mission_card.html" %}{% endfor %}
+        {% for mission in missions_recentes %}<div class="contents {% if forloop.counter > 3 %}max-md:hidden{% endif %}">{% include "missions/_mission_card.html" %}</div>{% endfor %}
       </div>
     {% else %}
       <div class="section-head reveal">
         <div>
-          <h2 class="section-title">Exemples de missions que vous pourrez publier</h2>
-          <p class="section-lead mt-3">Petits travaux ou grands projets, sur place ou à distance, payés en USD ou en CDF.</p>
+          <h2 class="section-title">Exemples de missions</h2>
+          <p class="section-lead mt-2">Sur place ou à distance, en USD ou en CDF.</p>
         </div>
         <a href="{% if user.is_authenticated and user.can_publish_missions %}{% url 'missions:create' %}{% else %}{% url 'accounts:signup' 'client' %}{% endif %}" class="btn btn-ghost">Publier une mission</a>
       </div>
       <div class="mission-grid">
         {% for mission in missions %}
-          <article class="glass spot mission-card reveal">
+          <article class="glass spot mission-card reveal {% if forloop.counter > 3 %}max-md:hidden{% endif %}">
             <span class="tag tag-{{ mission.couleur }} self-start">{{ mission.categorie }}</span>
             <h3 class="text-[17px] font-bold leading-snug">{{ mission.titre }}</h3>
             <div class="mission-meta">
@@ -160,7 +158,7 @@
           </article>
         {% endfor %}
       </div>
-      <p class="mt-4 text-[13px] text-muted">Ces missions sont des exemples. Les vraies missions publiées sur la plateforme apparaîtront ici.</p>
+      <p class="mt-4 text-[13px] text-muted">Exemples : les vraies missions apparaîtront ici.</p>
     {% endif %}
   </div>
 </section>
@@ -170,43 +168,42 @@
   <div class="wrap">
     <div class="section-head reveal">
       <h2 class="section-title">Un compte pour chaque besoin</h2>
-      <p class="section-lead">Particulier, freelance ou entreprise : choisissez votre profil à l'inscription.</p>
     </div>
     <div class="type-grid">
       <article class="glass spot type-card reveal" style="--c: var(--gsc-y)">
         <span class="type-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
         <h3 class="text-xl font-bold">Particulier</h3>
-        <p class="text-muted">Vous avez un travail à faire faire, petit ou grand.</p>
+        <p class="text-muted">Vous avez un travail à faire faire.</p>
         <ul class="type-list">
           <li>Publiez vos missions gratuitement</li>
           <li>Comparez les propositions reçues</li>
           <li>Payez seulement après validation</li>
         </ul>
-        <a href="{% url 'accounts:signup' 'client' %}" class="btn btn-ghost">Créer un compte client</a>
+        <a href="{% url 'accounts:signup' 'client' %}" class="btn btn-ghost">Compte client</a>
       </article>
 
       <article class="glass spot type-card is-featured reveal" style="--c: var(--gsc-b)">
         <span class="type-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
         <h3 class="text-xl font-bold">Freelance</h3>
-        <p class="text-muted">Vous proposez vos compétences et voulez être payé à coup sûr.</p>
+        <p class="text-muted">Vous vendez vos compétences, payé à coup sûr.</p>
         <ul class="type-list">
           <li>Profil, portfolio et tarifs</li>
           <li>Candidatures en quelques minutes</li>
           <li>Commission de {{ commission_pct }} % affichée à l'avance</li>
         </ul>
-        <a href="{% url 'accounts:signup' 'freelance' %}" class="btn btn-primary btn-glow">Créer un compte freelance</a>
+        <a href="{% url 'accounts:signup' 'freelance' %}" class="btn btn-primary btn-glow">Compte freelance</a>
       </article>
 
       <article class="glass spot type-card reveal" style="--c: var(--gsc-g)">
         <span class="type-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg></span>
         <h3 class="text-xl font-bold">Entreprise</h3>
-        <p class="text-muted">Vous recrutez des talents, ou vous proposez vos services.</p>
+        <p class="text-muted">Vous recrutez ou proposez vos services.</p>
         <ul class="type-list">
           <li>Page de présentation de l'entreprise</li>
           <li>Publiez des missions pour trouver du monde</li>
           <li>Candidatez aussi aux missions des autres</li>
         </ul>
-        <a href="{% url 'accounts:signup' 'entreprise' %}" class="btn btn-ghost">Créer un compte entreprise</a>
+        <a href="{% url 'accounts:signup' 'entreprise' %}" class="btn btn-ghost">Compte entreprise</a>
       </article>
     </div>
   </div>
@@ -218,7 +215,7 @@
     <div class="glass escrow">
       <div class="reveal">
         <h2 class="section-title">Votre argent est bloqué, pas perdu.</h2>
-        <p class="mt-4 text-muted">Le séquestre protège les deux côtés : le client sait que rien n'est versé sans validation, le prestataire sait que l'argent existe avant de commencer.</p>
+        <p class="mt-3 text-muted">Rien n'est versé sans validation, et le prestataire sait que l'argent existe avant de commencer.</p>
         <ul class="points">
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg><span>Paiement par Mobile Money : M-Pesa, Orange Money et Airtel Money (bientôt).</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>En cas de désaccord, l'équipe GSC examine le litige et tranche.</span></li>
@@ -255,8 +252,8 @@
 <section class="section pt-0">
   <div class="wrap">
     <div class="glass cta reveal">
-      <h2 class="section-title">Prêt à lancer votre première mission ?</h2>
-      <p class="mx-auto mt-4 mb-8 max-w-[32em] text-muted">L'inscription prend une minute. Choisissez votre type de compte et commencez.</p>
+      <h2 class="section-title">Prêt à commencer ?</h2>
+      <p class="mx-auto mt-3 mb-6 max-w-[32em] text-muted">Inscription en une minute.</p>
       <div class="flex flex-wrap justify-center gap-3">
         <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow">Créer un compte</a>
         <a href="{% url 'missions:list' %}" class="btn btn-ghost">Parcourir les missions</a>
