@@ -110,6 +110,16 @@ def donnees_prestataire(user):
     }
 
 
+def profil_incomplet(user):
+    """Un prestataire sans métier, sans présentation ou sans compétence a peu de chances d'être choisi."""
+    profil = user.profile
+    if profil is None:
+        return True
+    presentation = getattr(profil, "bio", None) or getattr(profil, "description", "")
+    titre = getattr(profil, "title", None) or getattr(profil, "company_name", "")
+    return not (titre and presentation and profil.skills.exists())
+
+
 class DashboardView(LoginRequiredMixin, TemplateView):
     """Page d'accueil de l'utilisateur connecté : ce qu'il a à faire, puis où il en est."""
 
@@ -123,4 +133,5 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             context["client"] = donnees_client(user)
         if user.can_apply_to_missions:
             context["prestataire"] = donnees_prestataire(user)
+            context["profil_incomplet"] = profil_incomplet(user)
         return context

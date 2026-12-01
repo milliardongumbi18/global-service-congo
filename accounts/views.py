@@ -3,9 +3,13 @@ from django.contrib.auth import login
 from django.contrib.auth.views import LoginView, LogoutView
 from django.http import Http404
 from django.shortcuts import redirect
-from django.views.generic import FormView, TemplateView
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
+from django.views.generic import DetailView, FormView, TemplateView
 
-from .forms import EmailAuthenticationForm, SignupForm
+from missions.models import Application, Mission
+
+from .forms import AccountInfoForm, CompanyProfileForm, EmailAuthenticationForm, FreelanceProfileForm, SignupForm
 from .models import User
 
 import logging
@@ -127,3 +131,75 @@ class GSCPasswordResetView(PasswordResetView):
             # Même page que d'habitude : on ne révèle ni la limite ni l'existence du compte
             return redirect(self.success_url)
         return super().form_valid(form)
+
+
+# ============================================================== Profil
+FORMULAIRES_PROFIL = {
+    User.AccountType.FREELANCE: FreelanceProfileForm,
+    User.AccountType.ENTREPRISE: CompanyProfileForm,
+}
+
+
+class ProfileEditView(LoginRequiredMixin, TemplateView):
+    """Modifier ses informations et, pour un prestataire, son profil public. Toujours SON compte :
+    aucun numéro dans l'adresse, donc aucune possibilité d'IDOR."""
+
+    template_name = "accounts/profile_edit.html"
+
+    def get_forms(self, data=None):
+        # Copie fraîche depuis la base : un formulaire invalide ne modifie pas request.user (ni l'en-tête)
+        user = User.objects.select_related("city").get(pk=self.request.user.pk)
+        account_form = AccountInfoForm(data, instance=user)
+        form_class = FORMULAIRES_PROFIL.get(user.account_type)
+        profile = user.profile
+        profile_form = form_class(data, instance=profile) if form_class and profile else None
+        return account_form, profile_form
+
+    def get(self, request, *args, **kwargs):
+        account_form, profile_form = self.get_forms()
+        return self.render_to_response(self.get_context_data(account_form=account_form, profile_form=profile_form))
+
+    def post(self, request, *args, **kwargs):
+        account_form, profile_form = self.get_forms(request.POST)
+        forms_valides = account_form.is_valid() and (profile_form is None or profile_form.is_valid())
+        if not forms_valides:
+            # On valide aussi le 2e formulaire pour afficher toutes les erreurs d'un coup
+            if profile_form is not None:
+                profile_form.is_valid()
+            messages.error(request, "Certaines informations sont à corriger.")
+            return self.render_to_response(self.get_context_data(account_form=account_form, profile_form=profile_form))
+        with transaction.atomic():  # les deux enregistrements réussissent ensemble, ou aucun
+            account_form.save()
+            if profile_form is not None:
+                profile_form.save()  # enregistre aussi les compétences (ManyToMany)
+        messages.success(request, "Votre profil est enregistré.")
+        return redirect("accounts:profile_edit")
+
+
+class PublicProfileView(DetailView):
+    """Profil public d'un prestataire (freelance ou entreprise). Visible sans compte.
+    Jamais d'email, de téléphone ni de quartier : seulement ce que le prestataire veut montrer."""
+
+    template_name = "accounts/public_profile.html"
+    context_object_name = "prestataire"
+
+    def get_queryset(self):
+        return User.objects.filter(
+            is_active=True, is_suspended=False,
+            account_type__in=[User.AccountType.FREELANCE, User.AccountType.ENTREPRISE],
+        ).select_related("city", "freelance_profile", "company_profile")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        prestataire = self.object
+        profil = prestataire.profile
+        context.update(
+            profil=profil,
+            competences=profil.skills.order_by("name") if profil else [],
+            est_moi=self.request.user == prestataire,
+            # Chiffre réel : missions acceptées puis validées par le client
+            missions_terminees=Application.objects.filter(
+                applicant=prestataire, status=Application.Status.ACCEPTEE, mission__status=Mission.Status.VALIDEE,
+            ).count(),
+        )
+        return context

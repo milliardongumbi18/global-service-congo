@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ prestataire.public_name }} · Prestataire · Global Service Congo{% endblock %}
+{% block description %}{% if profil.title %}{{ profil.title }} · {% endif %}{{ prestataire.public_name }} sur Global Service Congo.{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="detail-grid">
+    <article class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="tag tag-blue">{{ prestataire.get_account_type_display }}</span>
+        {% if profil.is_available %}<span class="tag tag-green">Disponible</span>{% elif profil.title %}<span class="tag tag-muted">Indisponible pour le moment</span>{% endif %}
+      </div>
+      <h1 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold">{{ prestataire.public_name }}</h1>
+      {% if profil.headline %}<p class="mt-1 text-lg text-muted">{{ profil.headline }}</p>{% endif %}
+
+      <h2 class="mt-10 text-lg font-bold">Présentation</h2>
+      {% if profil.presentation %}
+        {# linebreaksbr échappe le texte (protection XSS) #}
+        <div class="prose-text mt-3">{{ profil.presentation|linebreaksbr }}</div>
+      {% else %}
+        <p class="mt-3 text-muted">Ce prestataire n'a pas encore rédigé sa présentation.</p>
+      {% endif %}
+
+      {% if competences %}
+        <h2 class="mt-10 text-lg font-bold">Compétences</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {% for competence in competences %}<li class="tag tag-muted">{{ competence.name }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </article>
+
+    <aside class="detail-side">
+      <div class="glass p-6">
+        {% if profil.hourly_rate %}
+          <p class="text-sm text-muted">Tarif indicatif</p>
+          <p class="font-display text-3xl font-extrabold">{{ profil.hourly_rate|floatformat:"-2" }} {{ profil.currency }}</p>
+        {% endif %}
+        <dl class="fact-list {% if not profil.hourly_rate %}mt-0 border-t-0 pt-0{% endif %}">
+          <div><dt>Ville</dt><dd>{{ prestataire.city|default:"Non précisée" }}</dd></div>
+          <div><dt>Missions terminées</dt><dd>{{ missions_terminees }}</dd></div>
+          <div><dt>Membre depuis</dt><dd>{{ prestataire.date_joined|date:"F Y" }}</dd></div>
+          {% if profil.website %}
+            <div><dt>Site web</dt><dd><a href="{{ profil.website }}" target="_blank" rel="nofollow noopener noreferrer ugc" class="text-primary hover:underline">Visiter</a></dd></div>
+          {% endif %}
+        </dl>
+
+        <div class="mt-6">
+          {% if est_moi %}
+            <a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary w-full">Modifier mon profil</a>
+          {% elif user.can_publish_missions %}
+            <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow w-full">Publier une mission</a>
+            <p class="help mt-3 text-center">Publiez votre besoin : ce prestataire pourra vous faire une proposition.</p>
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow w-full">Créer un compte pour publier</a>
+          {% endif %}
+        </div>
+
+        <p class="mt-6 flex items-center gap-2 text-[13px] font-semibold text-brand-green">
+          <span class="size-4">{% include "partials/_icon.html" with name="lock" %}</span>
+          Paiement protégé par la plateforme
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

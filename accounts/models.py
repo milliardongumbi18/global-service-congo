@@ -165,6 +165,15 @@ class FreelanceProfile(TimeStampedModel):
     def __str__(self):
         return f"Profil freelance de {self.user}"
 
+    # Noms communs aux deux profils : les templates n'ont pas à savoir si c'est un freelance ou une entreprise
+    @property
+    def headline(self):
+        return self.title
+
+    @property
+    def presentation(self):
+        return self.bio
+
     def clean(self):
         if self.user_id and self.user.account_type != User.AccountType.FREELANCE:
             raise ValidationError("Un profil freelance ne peut appartenir qu'à un compte freelance.")
@@ -185,6 +194,14 @@ class CompanyProfile(TimeStampedModel):
 
     def __str__(self):
         return self.company_name or f"Entreprise {self.user}"
+
+    @property
+    def headline(self):
+        return self.sector
+
+    @property
+    def presentation(self):
+        return self.description
 
     def clean(self):
         if self.user_id and self.user.account_type != User.AccountType.ENTREPRISE:

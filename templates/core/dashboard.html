@@ -16,6 +16,14 @@
     {% endif %}
   </div>
 
+  {% if profil_incomplet %}
+    <a href="{% url 'accounts:profile_edit' %}" class="glass todo-row mb-8" style="border-color: color-mix(in srgb, var(--gsc-y) 50%, var(--gsc-line))">
+      <span class="tag tag-yellow">Profil</span>
+      <span class="min-w-0 flex-1">Complétez votre profil (métier, présentation, compétences) pour inspirer confiance aux clients.</span>
+      <span class="text-sm font-semibold text-primary">Compléter →</span>
+    </a>
+  {% endif %}
+
   {# ============================================ Bloc CLIENT (client ou entreprise) #}
   {% if client %}
     {% if prestataire %}<h2 class="dash-title">Vos missions publiées</h2>{% endif %}
@@ -115,10 +123,14 @@
     {% endif %}
   {% endif %}
 
-  {# Déconnexion visible ici sur téléphone (dans l'en-tête sur ordinateur) #}
-  <form method="post" action="{% url 'accounts:logout' %}" class="mt-16 text-center sm:hidden">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-ghost">Se déconnecter</button>
-  </form>
+  <div class="mt-16 flex flex-wrap justify-center gap-3">
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-ghost">Mon profil</a>
+    {% if prestataire %}<a href="{% url 'profiles:detail' user.pk %}" class="btn btn-ghost">Mon profil public</a>{% endif %}
+    {# Déconnexion visible ici sur téléphone (dans l'en-tête sur ordinateur) #}
+    <form method="post" action="{% url 'accounts:logout' %}" class="sm:hidden">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost">Se déconnecter</button>
+    </form>
+  </div>
 </section>
 {% endblock %}
