@@ -507,7 +507,11 @@
   .user-menu-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(260px, calc(100vw - 32px)); padding: 6px; background: var(--gsc-bg); box-shadow: var(--gsc-shadow); }
   .user-menu-head { padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--gsc-line); }
   .user-menu-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15px; color: var(--gsc-ink); }
-  .user-menu-link:hover, .user-menu-link.is-active { background: var(--gsc-line); }
+  .user-menu-link:hover { background: var(--gsc-line); }
+  /* Page en cours : couleur principale, fond teinté et barre à gauche */
+  .user-menu-link.is-active { position: relative; font-weight: 600; color: var(--gsc-primary); background: color-mix(in srgb, var(--gsc-primary) 14%, transparent); }
+  .user-menu-link.is-active > span { color: var(--gsc-primary); }
+  .user-menu-link.is-active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--gsc-primary); }
   .user-menu-link > span { color: var(--gsc-muted); }
 }
 
