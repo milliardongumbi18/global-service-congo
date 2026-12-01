@@ -1,10 +1,11 @@
 from django import forms
 from django.utils import timezone
 
+from core.choices import Currency
 from locations.forms import CountryCityFieldsMixin
+from locations.models import City
 
 from .models import Category, Mission
-
 
 class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
     class Meta:
@@ -49,3 +50,33 @@ class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
             cleaned["city"] = None
             cleaned["district"] = ""
         return cleaned
+
+
+class MissionFilterForm(forms.Form):
+    """Filtres de la liste publique (paramètres GET). Une valeur invalide est simplement ignorée."""
+
+    TRIS = [("recentes", "Plus récentes"), ("echeance", "Date limite la plus proche")]
+
+    q = forms.CharField(label="Recherche", required=False, max_length=80)
+    categorie = forms.ModelChoiceField(
+        label="Catégorie", queryset=Category.objects.filter(is_active=True),
+        to_field_name="slug", required=False, empty_label="Toutes les catégories",
+    )
+    ville = forms.ModelChoiceField(
+        label="Ville", queryset=City.objects.active(), required=False, empty_label="Toutes les villes",
+    )
+    distance = forms.BooleanField(label="À distance uniquement", required=False)
+    devise = forms.ChoiceField(label="Devise", choices=[("", "Toutes les devises"), *Currency.choices], required=False)
+    budget_min = forms.DecimalField(
+        label="Budget minimum", required=False, min_value=0, max_digits=12, decimal_places=2,
+        help_text="Choisissez une devise pour filtrer par budget.",
+    )
+    tri = forms.ChoiceField(label="Trier par", choices=TRIS, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["q"].widget.attrs.update({"placeholder": "Site web, électricien, traduction…", "type": "search"})
+        self.fields["budget_min"].widget.attrs.update({"inputmode": "decimal", "placeholder": "Ex. 100"})
+        for name, field in self.fields.items():
+            if name != "distance":
+                field.widget.attrs.setdefault("class", "input")

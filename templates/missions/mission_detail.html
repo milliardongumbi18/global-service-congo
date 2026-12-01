@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mission.title }} · Global Service Congo{% endblock %}
+{% block description %}{{ mission.description|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <a href="{% url 'missions:list' %}" class="text-sm text-muted hover:text-ink">← Toutes les missions</a>
+
+  <div class="detail-grid mt-4">
+    <article class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="tag tag-blue">{{ mission.category }}</span>
+        <span class="tag tag-{{ mission.status_color }}">{{ mission.get_status_display }}</span>
+      </div>
+      <h1 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold">{{ mission.title }}</h1>
+      <p class="mt-2 text-sm text-muted">Publiée il y a {{ mission.created_at|timesince }}</p>
+
+      <h2 class="mt-10 text-lg font-bold">Description</h2>
+      {# linebreaksbr échappe le texte (protection XSS) et garde les retours à la ligne #}
+      <div class="prose-text mt-3">{{ mission.description|linebreaksbr }}</div>
+    </article>
+
+    <aside class="detail-side">
+      <div class="glass p-6">
+        <p class="text-sm text-muted">Budget</p>
+        <p class="font-display text-3xl font-extrabold">{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</p>
+        <dl class="fact-list">
+          <div><dt>Livraison avant le</dt><dd>{{ mission.deadline|date:"j F Y" }}</dd></div>
+          <div><dt>Lieu</dt><dd>{% if mission.is_remote %}À distance{% else %}{{ mission.city }}{% if mission.district %} · {{ mission.district }}{% endif %}{% endif %}</dd></div>
+          <div><dt>Publiée par</dt><dd>{{ mission.owner.public_name }}</dd></div>
+          <div><dt>Membre depuis</dt><dd>{{ mission.owner.date_joined|date:"F Y" }}</dd></div>
+        </dl>
+
+        <div class="mt-6">
+          {% if is_owner %}
+            {% if mission.is_editable %}<a href="{% url 'missions:update' mission.pk %}" class="btn btn-primary w-full">Modifier ma mission</a>{% endif %}
+            <a href="{% url 'missions:mine' %}" class="btn btn-ghost mt-2 w-full">Mes missions</a>
+          {% elif not user.is_authenticated %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-glow w-full">Se connecter pour candidater</a>
+            <p class="help mt-3 text-center">Pas encore de compte ? <a href="{% url 'accounts:signup_choice' %}" class="font-semibold text-primary hover:underline">Inscrivez-vous</a></p>
+          {% elif user.can_apply_to_missions %}
+            <p class="notice-box">Les candidatures ouvrent très bientôt sur Global Service Congo.</p>
+          {% else %}
+            <p class="notice-box">Seuls les freelances et les entreprises peuvent candidater aux missions.</p>
+          {% endif %}
+        </div>
+
+        <p class="mt-6 flex items-center gap-2 text-[13px] font-semibold text-brand-green">
+          <span class="size-4">{% include "partials/_icon.html" with name="lock" %}</span>
+          Paiement bloqué jusqu'à la validation du travail
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  {% if similaires %}
+    <h2 class="mt-16 text-xl font-bold">Missions similaires</h2>
+    <div class="mission-grid mt-5">
+      {% for mission in similaires %}{% include "missions/_mission_card.html" %}{% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
