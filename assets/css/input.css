@@ -265,16 +265,20 @@
 @layer components {
   fieldset { min-width: 0; }
 
-  .auth-page { position: relative; display: grid; min-height: 100dvh; }
+  .auth-page { position: relative; display: grid; min-height: calc(100dvh - 72px); }
   @media (min-width: 1024px) { .auth-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-  .auth-topbar { position: absolute; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px max(4vw, 16px); }
-
-  .auth-form-col { display: flex; align-items: center; justify-content: center; padding: 104px max(5vw, 16px) 48px; }
+  
+  .auth-form-col { display: flex; align-items: center; justify-content: center; padding: 32px max(5vw, 16px) 56px; }
   .auth-form-inner { width: 100%; max-width: 460px; }
   .auth-form-inner.is-wide { max-width: 580px; }
+  /* Onglets Connexion | Inscription */
+  .auth-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; border: 1px solid var(--gsc-line); background: var(--gsc-surface); }
+  .auth-tab { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px; font-weight: 600; color: var(--gsc-muted); transition: background-color 0.25s, color 0.25s; }
+  .auth-tab:hover { color: var(--gsc-ink); }
+  .auth-tab.is-active { color: #fff; background: var(--gsc-primary); box-shadow: 0 8px 22px -10px var(--gsc-primary); }
 
   .auth-visual-col { display: none; position: relative; overflow: hidden; border-left: 1px solid var(--gsc-line); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--gsc-primary) 16%, transparent), transparent 65%); }
-  @media (min-width: 1024px) { .auth-visual-col { display: flex; align-items: center; justify-content: center; padding: 104px 4vw 48px; } }
+  @media (min-width: 1024px) { .auth-visual-col { display: flex; align-items: center; justify-content: center; padding: 48px 4vw; } }
   .auth-page.is-reversed .auth-visual-col { order: -1; border-left: 0; border-right: 1px solid var(--gsc-line); }
     @media (min-width: 1024px) { .auth-page.is-single { grid-template-columns: minmax(0, 1fr); } }
   .notice-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); box-shadow: 0 0 40px -12px var(--c); }

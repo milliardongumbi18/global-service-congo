@@ -1,0 +1,5 @@
+{# Onglets Connexion | Inscription. Paramètre : active="login" ou active="signup" #}
+<nav class="auth-tabs" aria-label="Connexion ou inscription">
+  <a href="{% url 'accounts:login' %}" class="auth-tab{% if active == 'login' %} is-active{% endif %}"{% if active == 'login' %} aria-current="page"{% endif %}>Connexion</a>
+  <a href="{% url 'accounts:signup_choice' %}" class="auth-tab{% if active == 'signup' %} is-active{% endif %}"{% if active == 'signup' %} aria-current="page"{% endif %}>Inscription</a>
+</nav>

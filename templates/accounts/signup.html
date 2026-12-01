@@ -2,12 +2,11 @@
 {% load static %}
 
 {% block title %}{{ heading }} · Global Service Congo{% endblock %}
-{% block site_header %}{% endblock %}
+{% block site_header %}{% include "partials/_header.html" with minimal=True %}{% endblock %}
 {% block site_footer %}{% endblock %}
 
 {% block content %}
 <div class="auth-page is-reversed">
-  {% include "partials/_auth_topbar.html" %}
 
   {# ------------------------------------------------ Colonne visuelle (ordinateur) #}
   <aside class="auth-visual-col">
@@ -47,6 +46,8 @@
   {# ------------------------------------------------ Colonne formulaire #}
   <section class="auth-form-col">
     <div class="auth-form-inner is-wide rise" data-stepper-scope>
+            {% include "partials/_auth_tabs.html" with active="signup" %}
+      <div class="mt-6"></div>
       <a href="{% url 'accounts:signup_choice' %}" class="text-sm text-muted hover:text-ink">← Changer de type de compte</a>
       <h1 class="mt-3 text-[clamp(1.8rem,4vw,2.4rem)] font-extrabold">{{ heading }}</h1>
       <p class="mt-2 text-muted">{{ subheading }}</p>
@@ -128,8 +129,7 @@
         </fieldset>
       </form>
 
-      <p class="mt-6 text-center text-sm text-muted">Déjà inscrit ? <a href="{% url 'accounts:login' %}" class="font-semibold text-primary hover:underline">Se connecter</a></p>
-    </div>
+      
   </section>
 </div>
 {% endblock %}
