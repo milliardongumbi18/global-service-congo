@@ -24,6 +24,7 @@
         {% if user.is_authenticated %}
           {# Une seule action principale, masquée sur la page où elle mène déjà #}
           {% if user.can_publish_missions %}
+            {# Toujours au même endroit, sauf sur la page de publication elle-même #}
             {% if page != 'missions:create' %}<a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow h-10 px-4">Publier</a>{% endif %}
           {% elif ns != 'missions' %}
             <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow h-10 px-4">Missions</a>
@@ -52,7 +53,7 @@
           </details>
 
           {# Déconnexion : à la place de « Connexion » #}
-          <form method="post" action="{% url 'accounts:logout' %}">
+          <form method="post" action="{% url 'accounts:logout' %}" data-confirm="Voulez-vous vraiment vous déconnecter ?">
             {% csrf_token %}
             <button type="submit" class="icon-btn rounded-full sm:w-auto sm:px-4" aria-label="Se déconnecter">
               <span class="size-5 sm:hidden">{% include "partials/_icon.html" with name="logout" %}</span>
