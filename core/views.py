@@ -1,7 +1,9 @@
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 
 from django.conf import settings
 from django.views.generic import TemplateView
+from .money import montant_net_prestataire
+from missions.models import Mission
 
 # Métiers de la bande défilante (viendront du modèle Category plus tard).
 METIERS_VITRINE = [
@@ -30,19 +32,6 @@ MISSIONS_EXEMPLES = [
      "couleur": "red", "lieu": "À distance", "delai": "1 semaine", "budget": "90 USD"},
 ]
 
-
-def montant_net_prestataire(montant: Decimal) -> Decimal:
-    """Montant reçu par le prestataire après la commission de la plateforme.
-
-    Toujours en Decimal (jamais en float) et arrondi au centime.
-    Cette fonction rejoindra l'app « payments » quand elle existera.
-    """
-    commission = (montant * settings.PLATFORM_FEE_PERCENT / Decimal("100")).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
-    return montant - commission
-
-
 class HomeView(TemplateView):
     """Page d'accueil publique."""
 
@@ -57,5 +46,6 @@ class HomeView(TemplateView):
             commission_pct=settings.PLATFORM_FEE_PERCENT,
             exemple_montant=exemple,
             exemple_net=montant_net_prestataire(exemple),
+            missions_recentes=Mission.objects.ouvertes().select_related("category", "city")[:6],
         )
         return context

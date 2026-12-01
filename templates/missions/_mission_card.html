@@ -1,0 +1,13 @@
+{# Carte de mission cliquable (liste, accueil, missions similaires) #}
+<a href="{% url 'missions:detail' mission.pk %}" class="glass spot mission-card mission-link">
+  <span class="tag tag-blue self-start">{{ mission.category }}</span>
+  <h3 class="text-[17px] font-bold leading-snug">{{ mission.title }}</h3>
+  <div class="mission-meta">
+    <span><span class="size-[15px]">{% include "partials/_icon.html" with name="pin" %}</span>{% if mission.is_remote %}À distance{% else %}{{ mission.city }}{% endif %}</span>
+    <span>Avant le {{ mission.deadline|date:"j M" }}</span>
+  </div>
+  <div class="mission-foot">
+    <span class="font-display text-[19px] font-extrabold whitespace-nowrap">{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</span>
+    <span class="text-[13px] text-muted">Il y a {{ mission.created_at|timesince }}</span>
+  </div>
+</a>

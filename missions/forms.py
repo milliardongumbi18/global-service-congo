@@ -1,9 +1,11 @@
 from django import forms
 from django.utils import timezone
 
+from core.choices import Currency
 from locations.forms import CountryCityFieldsMixin
+from locations.models import City
 
-from .models import Category, Mission
+from .models import Application, Category, Mission
 
 
 class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
@@ -49,3 +51,64 @@ class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
             cleaned["city"] = None
             cleaned["district"] = ""
         return cleaned
+
+
+class ApplicationForm(forms.ModelForm):
+    class Meta:
+        model = Application
+        fields = ("proposed_amount", "proposed_delay_days", "cover_letter")
+        widgets = {"cover_letter": forms.Textarea(attrs={"rows": 7})}
+        labels = {
+            "proposed_amount": "Votre prix",
+            "proposed_delay_days": "Délai de réalisation (en jours)",
+            "cover_letter": "Votre message au client",
+        }
+
+    def __init__(self, *args, mission, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["proposed_amount"].initial = mission.budget
+        self.fields["proposed_amount"].help_text = (
+            f"En {mission.currency}. Budget indiqué par le client : {mission.budget:g} {mission.currency}."
+        )
+        self.fields["proposed_amount"].widget.attrs.update(
+            {"min": "1", "step": "0.01", "inputmode": "decimal", "data-net-source": ""}
+        )
+        self.fields["proposed_delay_days"].widget.attrs.update({"min": "1", "max": "365", "inputmode": "numeric"})
+        self.fields["cover_letter"].widget.attrs["placeholder"] = (
+            "Présentez-vous, expliquez comment vous allez réaliser la mission et ce qui est inclus…"
+        )
+        self.fields["cover_letter"].help_text = (
+            "Ne partagez pas vos coordonnées : vous échangerez par la messagerie de la plateforme."
+        )
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "input")
+
+
+class MissionFilterForm(forms.Form):
+    """Filtres de la liste publique (paramètres GET). Une valeur invalide est simplement ignorée."""
+
+    TRIS = [("recentes", "Plus récentes"), ("echeance", "Date limite la plus proche")]
+
+    q = forms.CharField(label="Recherche", required=False, max_length=80)
+    categorie = forms.ModelChoiceField(
+        label="Catégorie", queryset=Category.objects.filter(is_active=True),
+        to_field_name="slug", required=False, empty_label="Toutes les catégories",
+    )
+    ville = forms.ModelChoiceField(
+        label="Ville", queryset=City.objects.active(), required=False, empty_label="Toutes les villes",
+    )
+    distance = forms.BooleanField(label="À distance uniquement", required=False)
+    devise = forms.ChoiceField(label="Devise", choices=[("", "Toutes les devises"), *Currency.choices], required=False)
+    budget_min = forms.DecimalField(
+        label="Budget minimum", required=False, min_value=0, max_digits=12, decimal_places=2,
+        help_text="Choisissez une devise pour filtrer par budget.",
+    )
+    tri = forms.ChoiceField(label="Trier par", choices=TRIS, required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["q"].widget.attrs.update({"placeholder": "Site web, électricien, traduction…", "type": "search"})
+        self.fields["budget_min"].widget.attrs.update({"inputmode": "decimal", "placeholder": "Ex. 100"})
+        for name, field in self.fields.items():
+            if name != "distance":
+                field.widget.attrs.setdefault("class", "input")

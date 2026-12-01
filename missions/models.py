@@ -1,8 +1,8 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
-from django.core.validators import MinValueValidator
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -10,6 +10,7 @@ from django.utils.text import slugify
 
 from core.choices import Currency
 from core.models import TimeStampedModel
+from core.money import montant_net_prestataire
 
 
 class Category(models.Model):
@@ -144,3 +145,73 @@ class Mission(TimeStampedModel):
             )
         self.status = new_status
         self.save(update_fields=["status", "updated_at"])
+
+
+class Application(TimeStampedModel):
+    """Candidature d'un prestataire (freelance ou entreprise) à une mission."""
+
+    class Status(models.TextChoices):
+        EN_ATTENTE = "EN_ATTENTE", "En attente"
+        ACCEPTEE = "ACCEPTEE", "Acceptée"
+        REFUSEE = "REFUSEE", "Refusée"
+        RETIREE = "RETIREE", "Retirée"
+
+    STATUS_COLORS = {
+        Status.EN_ATTENTE: "yellow", Status.ACCEPTEE: "green",
+        Status.REFUSEE: "red", Status.RETIREE: "muted",
+    }
+
+    # PROTECT : une mission qui a reçu des candidatures ne peut pas être supprimée (traçabilité)
+    mission = models.ForeignKey(Mission, on_delete=models.PROTECT, related_name="applications", verbose_name="mission")
+    applicant = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="applications", verbose_name="prestataire",
+    )
+    proposed_amount = models.DecimalField(
+        "montant proposé", max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("1"))],
+    )
+    proposed_delay_days = models.PositiveSmallIntegerField(
+        "délai proposé (jours)", validators=[MinValueValidator(1), MaxValueValidator(365)],
+    )
+    cover_letter = models.TextField("message au client", max_length=3000)
+    status = models.CharField("statut", max_length=12, choices=Status.choices, default=Status.EN_ATTENTE)
+    decided_at = models.DateTimeField("décision le", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "candidature"
+        verbose_name_plural = "candidatures"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["mission", "applicant"], name="une_candidature_par_mission"),
+            models.UniqueConstraint(
+                fields=["mission"], condition=Q(status="ACCEPTEE"), name="une_seule_candidature_acceptee",
+            ),
+            models.CheckConstraint(condition=Q(proposed_amount__gt=0), name="candidature_montant_positif"),
+        ]
+
+    def __str__(self):
+        return f"{self.applicant} → {self.mission}"
+
+    @property
+    def status_color(self):
+        return self.STATUS_COLORS.get(self.status, "muted")
+
+    @property
+    def net_amount(self):
+        """Montant que recevra le prestataire, commission déduite."""
+        return montant_net_prestataire(self.proposed_amount)
+
+    @property
+    def can_be_withdrawn(self):
+        return self.status == self.Status.EN_ATTENTE
+
+    def clean(self):
+        # Erreurs « générales » (NON_FIELD_ERRORS) : la mission et le prestataire ne sont pas des champs du formulaire
+        errors = []
+        if self.applicant_id and not self.applicant.can_apply_to_missions:
+            errors.append("Seuls les freelances et les entreprises peuvent candidater.")
+        if self.applicant_id and self.mission_id and self.mission.owner_id == self.applicant_id:
+            errors.append("Vous ne pouvez pas candidater à votre propre mission.")
+        if self._state.adding and self.mission_id and self.mission.status != Mission.Status.OUVERTE:
+            errors.append("Cette mission n'accepte plus de candidatures.")
+        if errors:
+            raise ValidationError({NON_FIELD_ERRORS: errors})

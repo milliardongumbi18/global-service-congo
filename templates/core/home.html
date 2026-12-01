@@ -18,7 +18,7 @@
   </div>
 
   <div class="hero-search rise rise-4">
-    <form class="glass search-box" action="{% url 'core:home' %}" method="get" role="search">
+    <form class="glass search-box" action="{% url 'missions:list' %}" method="get" role="search">
       <label class="search-field">
         <span class="sr-only">Que cherchez-vous ?</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -122,34 +122,46 @@
   </div>
 </section>
 
-{# ----------------------------------------------------- Missions récentes #}
-{# ----------------------------------------------------- Exemples de missions #}
+{# ----------------------------------------------------- Missions (vraies, sinon exemples) #}
 <section id="missions" class="section pt-0">
   <div class="wrap">
-    <div class="section-head reveal">
-      <div>
-        <h2 class="section-title">Exemples de missions que vous pourrez publier</h2>
-        <p class="section-lead mt-3">Petits travaux ou grands projets, sur place ou à distance, payés en USD ou en CDF.</p>
+    {% if missions_recentes %}
+      <div class="section-head reveal">
+        <div>
+          <h2 class="section-title">Missions récentes</h2>
+          <p class="section-lead mt-3">Les dernières missions publiées sur Global Service Congo.</p>
+        </div>
+        <a href="{% url 'missions:list' %}" class="btn btn-ghost">Voir toutes les missions</a>
       </div>
-      <a href="{% if user.is_authenticated and user.can_publish_missions %}{% url 'missions:create' %}{% else %}{% url 'accounts:signup' 'client' %}{% endif %}" class="btn btn-ghost">Publier une mission</a>
-    </div>
-    <div class="mission-grid">
-      {% for mission in missions %}
-        <article class="glass spot mission-card reveal">
-          <span class="tag tag-{{ mission.couleur }} self-start">{{ mission.categorie }}</span>
-          <h3 class="text-[17px] font-bold leading-snug">{{ mission.titre }}</h3>
-          <div class="mission-meta">
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>{{ mission.lieu }}</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ mission.delai }}</span>
-          </div>
-          <div class="mission-foot">
-            <span class="font-display text-[19px] font-extrabold whitespace-nowrap">{{ mission.budget }}</span>
-            <span class="text-[13px] text-muted">Exemple</span>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-    <p class="mt-4 text-[13px] text-muted">Ces missions sont des exemples. Les vraies missions publiées sur la plateforme apparaîtront ici.</p>
+      <div class="mission-grid">
+        {% for mission in missions_recentes %}{% include "missions/_mission_card.html" %}{% endfor %}
+      </div>
+    {% else %}
+      <div class="section-head reveal">
+        <div>
+          <h2 class="section-title">Exemples de missions que vous pourrez publier</h2>
+          <p class="section-lead mt-3">Petits travaux ou grands projets, sur place ou à distance, payés en USD ou en CDF.</p>
+        </div>
+        <a href="{% if user.is_authenticated and user.can_publish_missions %}{% url 'missions:create' %}{% else %}{% url 'accounts:signup' 'client' %}{% endif %}" class="btn btn-ghost">Publier une mission</a>
+      </div>
+      <div class="mission-grid">
+        {% for mission in missions %}
+          <article class="glass spot mission-card reveal">
+            <span class="tag tag-{{ mission.couleur }} self-start">{{ mission.categorie }}</span>
+            <h3 class="text-[17px] font-bold leading-snug">{{ mission.titre }}</h3>
+            <div class="mission-meta">
+              <span><span class="size-[15px]">{% include "partials/_icon.html" with name="pin" %}</span>{{ mission.lieu }}</span>
+              <span>{{ mission.delai }}</span>
+            </div>
+            <div class="mission-foot">
+              <span class="font-display text-[19px] font-extrabold whitespace-nowrap">{{ mission.budget }}</span>
+              <span class="text-[13px] text-muted">Exemple</span>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="mt-4 text-[13px] text-muted">Ces missions sont des exemples. Les vraies missions publiées sur la plateforme apparaîtront ici.</p>
+    {% endif %}
   </div>
 </section>
 
@@ -247,7 +259,7 @@
       <p class="mx-auto mt-4 mb-8 max-w-[32em] text-muted">L'inscription prend une minute. Choisissez votre type de compte et commencez.</p>
       <div class="flex flex-wrap justify-center gap-3">
         <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow">Créer un compte</a>
-        <a href="#missions" class="btn btn-ghost">Parcourir les missions</a>
+        <a href="{% url 'missions:list' %}" class="btn btn-ghost">Parcourir les missions</a>
       </div>
     </div>
   </div>
