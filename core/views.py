@@ -1,9 +1,13 @@
 from decimal import Decimal
 
 from django.conf import settings
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count, Q
 from django.views.generic import TemplateView
+
+from missions.models import Application, Mission
+
 from .money import montant_net_prestataire
-from missions.models import Mission
 
 # Métiers de la bande défilante (viendront du modèle Category plus tard).
 METIERS_VITRINE = [
@@ -48,4 +52,75 @@ class HomeView(TemplateView):
             exemple_net=montant_net_prestataire(exemple),
             missions_recentes=Mission.objects.ouvertes().select_related("category", "city")[:6],
         )
+        return context
+
+
+# ============================================================== Tableau de bord
+# Statuts où une mission est « en cours » côté client (choisie, pas encore terminée)
+STATUTS_EN_COURS = [
+    Mission.Status.ATTENTE_PAIEMENT, Mission.Status.EN_COURS, Mission.Status.LIVREE, Mission.Status.EN_LITIGE,
+]
+
+
+def donnees_client(user):
+    """Résumé pour un compte qui publie des missions (client ou entreprise).
+    Toutes les requêtes partent de owner=user : on ne voit jamais les missions des autres."""
+    missions = Mission.objects.filter(owner=user)
+    compteurs = missions.aggregate(
+        ouvertes=Count("pk", filter=Q(status=Mission.Status.OUVERTE)),
+        en_cours=Count("pk", filter=Q(status__in=STATUTS_EN_COURS)),
+        terminees=Count("pk", filter=Q(status=Mission.Status.VALIDEE)),
+    )
+    compteurs["a_examiner"] = Application.objects.filter(
+        mission__owner=user, mission__status=Mission.Status.OUVERTE, status=Application.Status.EN_ATTENTE,
+    ).count()
+    return {
+        "compteurs": compteurs,
+        # Missions ouvertes qui ont des candidatures en attente : c'est l'action n°1 du client
+        "a_traiter": (
+            missions.filter(status=Mission.Status.OUVERTE)
+            .annotate(nb_en_attente=Count("applications", filter=Q(applications__status=Application.Status.EN_ATTENTE)))
+            .filter(nb_en_attente__gt=0)
+            .order_by("-nb_en_attente")[:5]
+        ),
+        "attente_paiement": missions.filter(status=Mission.Status.ATTENTE_PAIEMENT)[:5],
+        "recentes": missions.select_related("category")[:5],
+    }
+
+
+def donnees_prestataire(user):
+    """Résumé pour un compte qui candidate (freelance ou entreprise)."""
+    candidatures = Application.objects.filter(applicant=user)
+    compteurs = candidatures.aggregate(
+        en_attente=Count("pk", filter=Q(status=Application.Status.EN_ATTENTE)),
+        acceptees=Count("pk", filter=Q(status=Application.Status.ACCEPTEE)),
+    )
+    return {
+        "compteurs": compteurs,
+        "en_cours": (
+            candidatures.filter(status=Application.Status.ACCEPTEE, mission__status__in=STATUTS_EN_COURS)
+            .select_related("mission")[:5]
+        ),
+        "recentes": candidatures.select_related("mission", "mission__category")[:5],
+        # Missions ouvertes où l'utilisateur n'a pas encore candidaté (et qui ne sont pas les siennes)
+        "suggestions": (
+            Mission.objects.ouvertes().exclude(owner=user).exclude(applications__applicant=user)
+            .select_related("category", "city")[:3]
+        ),
+    }
+
+
+class DashboardView(LoginRequiredMixin, TemplateView):
+    """Page d'accueil de l'utilisateur connecté : ce qu'il a à faire, puis où il en est."""
+
+    template_name = "core/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        # Une entreprise peut publier ET candidater : elle voit les deux blocs
+        if user.can_publish_missions:
+            context["client"] = donnees_client(user)
+        if user.can_apply_to_missions:
+            context["prestataire"] = donnees_prestataire(user)
         return context
