@@ -10,9 +10,6 @@
       <h1 class="section-title">Missions ouvertes</h1>
       <p class="section-lead mt-2">{{ paginator.count }} mission{{ paginator.count|pluralize }} accepte{{ paginator.count|pluralize:"nt" }} des candidatures.</p>
     </div>
-    {% if user.is_authenticated and user.can_publish_missions %}
-      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
-    {% endif %}
   </div>
 
   <form method="get" class="glass filter-bar" role="search">
