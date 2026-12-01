@@ -33,6 +33,13 @@ class HomePageTests(TestCase):
         
     def test_logo_image_affiche(self):
         self.assertContains(self.response, "img/logo-gsc-160.webp")
+        
+    def test_aucune_fausse_note_ni_personne_inventee(self):
+        # Règle produit : jamais d'avis, de note ou de témoignage inventés sur le site public
+        self.assertNotContains(self.response, "28 avis")
+        self.assertNotContains(self.response, "Grâce M.")
+        self.assertNotContains(self.response, "candidatures")
+        self.assertContains(self.response, "Exemples de missions")
 
     @override_settings(PLATFORM_FEE_PERCENT=10)
     def test_montant_net_affiche_dans_le_bloc_sequestre(self):

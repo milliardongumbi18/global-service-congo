@@ -13,19 +13,21 @@ METIERS_VITRINE = [
 
 # Missions d'exemple pour l'accueil (remplacées par les vraies missions à l'étape « missions »).
 # "couleur" choisit la pastille : valeurs fixées dans notre code, jamais saisies par un utilisateur.
+# Exemples affichés sur l'accueil tant que les vraies missions n'existent pas.
+# Présentés comme des EXEMPLES : aucun chiffre d'activité inventé.
 MISSIONS_EXEMPLES = [
     {"titre": "Site vitrine pour un restaurant", "categorie": "Développement web", "couleur": "blue",
-     "lieu": "Gombe", "delai": "3 semaines", "budget": "350 USD", "candidatures": 6},
+     "lieu": "Gombe", "delai": "3 semaines", "budget": "350 USD"},
     {"titre": "Réparation de l'installation électrique d'un appartement", "categorie": "Électricité",
-     "couleur": "yellow", "lieu": "Limete", "delai": "3 jours", "budget": "180 000 CDF", "candidatures": 4},
+     "couleur": "yellow", "lieu": "Limete", "delai": "3 jours", "budget": "180 000 CDF"},
     {"titre": "Logo et charte graphique pour une boutique de pagnes", "categorie": "Design",
-     "couleur": "red", "lieu": "À distance", "delai": "10 jours", "budget": "120 USD", "candidatures": 11},
+     "couleur": "red", "lieu": "À distance", "delai": "10 jours", "budget": "120 USD"},
     {"titre": "Cours de mathématiques, niveau terminale (8 séances)", "categorie": "Cours particuliers",
-     "couleur": "green", "lieu": "Ngaliema", "delai": "1 mois", "budget": "80 USD", "candidatures": 3},
+     "couleur": "green", "lieu": "Ngaliema", "delai": "1 mois", "budget": "80 USD"},
     {"titre": "Traduction français-anglais d'un dossier de 20 pages", "categorie": "Traduction",
-     "couleur": "blue", "lieu": "À distance", "delai": "5 jours", "budget": "60 USD", "candidatures": 7},
+     "couleur": "blue", "lieu": "À distance", "delai": "5 jours", "budget": "60 USD"},
     {"titre": "Montage de 5 vidéos courtes pour une marque de cosmétiques", "categorie": "Vidéo",
-     "couleur": "red", "lieu": "À distance", "delai": "1 semaine", "budget": "90 USD", "candidatures": 9},
+     "couleur": "red", "lieu": "À distance", "delai": "1 semaine", "budget": "90 USD"},
 ]
 
 
