@@ -93,14 +93,7 @@ class User(AbstractUser):
     @property
     def can_publish_missions(self):
         return self.account_type in {self.AccountType.CLIENT, self.AccountType.ENTREPRISE}
-    @property
-    def public_name(self):
-        """Nom affiché publiquement : prénom + initiale du nom. Jamais l'email."""
-        prenom = (self.first_name or "").strip()
-        initiale = (self.last_name or "").strip()[:1].upper()
-        if prenom:
-            return f"{prenom} {initiale}." if initiale else prenom
-        return "Membre GSC"
+
     @property
     def can_apply_to_missions(self):
         return self.account_type in {self.AccountType.FREELANCE, self.AccountType.ENTREPRISE}

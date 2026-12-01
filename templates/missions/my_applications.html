@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Mes candidatures · Global Service Congo{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h1 class="section-title">Mes candidatures</h1>
+      <p class="section-lead mt-2">Suivez les réponses des clients à vos propositions.</p>
+    </div>
+    <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow">Trouver une mission</a>
+  </div>
+
+  {% if candidatures %}
+    <div class="grid gap-3">
+      {% for candidature in candidatures %}
+        <article class="glass mission-row">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="tag tag-{{ candidature.status_color }}">{{ candidature.get_status_display }}</span>
+              <span class="text-[13px] text-muted">{{ candidature.mission.category }}</span>
+            </div>
+            <h2 class="mt-2 text-lg font-bold leading-snug">
+              <a href="{% url 'missions:detail' candidature.mission.pk %}" class="hover:underline">{{ candidature.mission.title }}</a>
+            </h2>
+            <p class="mission-meta mt-1">
+              <span>Délai proposé : {{ candidature.proposed_delay_days }} jour{{ candidature.proposed_delay_days|pluralize }}</span>
+              <span>Envoyée il y a {{ candidature.created_at|timesince }}</span>
+            </p>
+          </div>
+          <div class="mission-row-side">
+            <span class="font-display text-xl font-extrabold whitespace-nowrap">{{ candidature.proposed_amount|floatformat:"-2" }} {{ candidature.mission.currency }}</span>
+            <span class="text-[13px] text-muted">Vous recevrez {{ candidature.net_amount|floatformat:"-2" }} {{ candidature.mission.currency }}</span>
+            {% if candidature.can_be_withdrawn %}
+              <form method="post" action="{% url 'missions:withdraw' candidature.pk %}" data-confirm="Retirer cette candidature ? Vous ne pourrez plus candidater à cette mission.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost px-4 text-brand-red">Retirer</button>
+              </form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pager" aria-label="Pages">
+        {% if page_obj.has_previous %}<a class="btn btn-ghost" href="?page={{ page_obj.previous_page_number }}">← Précédentes</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-ghost" href="?page={{ page_obj.next_page_number }}">Suivantes →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="glass empty-state">
+      <span class="notice-icon mx-auto" style="--c: var(--gsc-b)">{% include "partials/_icon.html" with name="briefcase" %}</span>
+      <h2 class="mt-6 text-xl font-bold">Vous n'avez encore envoyé aucune candidature</h2>
+      <p class="mx-auto mt-2 max-w-[28em] text-muted">Parcourez les missions ouvertes et proposez vos services en quelques minutes.</p>
+      <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow mt-6">Parcourir les missions</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -122,6 +122,12 @@ class Mission(TimeStampedModel):
         """Une mission ne se modifie (ou ne s'annule par son auteur) que tant qu'elle est ouverte."""
         return self.status == self.Status.OUVERTE
 
+    @property
+    def can_be_modified(self):
+        """Modifiable ou supprimable : ouverte ET sans aucune candidature (même retirée).
+        Les prestataires ont proposé sur la base de l'annonce d'origine : on ne la change plus."""
+        return self.is_editable and not self.applications.exists()
+
     def clean(self):
         errors = {}
         if self.owner_id and not self.owner.can_publish_missions:

@@ -1,6 +1,7 @@
 from django.contrib import admin
 
-from .models import Category, Mission
+from .models import Application, Category, InvalidTransition, Mission
+from .services import annuler_mission
 
 
 @admin.register(Category)
@@ -8,6 +9,20 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "is_active")
     list_editable = ("is_active",)
     search_fields = ("name",)
+
+
+class ApplicationInline(admin.TabularInline):
+    """Candidatures affichées sous chaque mission, en lecture seule."""
+
+    model = Application
+    extra = 0
+    can_delete = False
+    fields = ("applicant", "proposed_amount", "proposed_delay_days", "status", "created_at")
+    readonly_fields = fields
+    show_change_link = True
+
+    def has_add_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Mission)
@@ -20,6 +35,7 @@ class MissionAdmin(admin.ModelAdmin):
     # Le statut ne se modifie JAMAIS à la main : seulement via les actions, qui respectent le cycle de vie
     readonly_fields = ("status", "created_at", "updated_at")
     actions = ["masquer", "reafficher", "annuler"]
+    inlines = [ApplicationInline]
 
     @admin.action(description="Masquer les missions sélectionnées (modération)")
     def masquer(self, request, queryset):
@@ -35,12 +51,22 @@ class MissionAdmin(admin.ModelAdmin):
     def annuler(self, request, queryset):
         annulees, refusees = 0, 0
         for mission in queryset:
-            if mission.can_transition_to(Mission.Status.ANNULEE):
-                mission.transition_to(Mission.Status.ANNULEE)
+            try:
+                # Même service que pour l'auteur : les candidatures en attente sont refusées
+                annuler_mission(mission, par_admin=True)
                 annulees += 1
-            else:
+            except InvalidTransition:
                 refusees += 1
         message = f"{annulees} mission(s) annulée(s)."
         if refusees:
             message += f" {refusees} refusée(s) : leur statut ne permet pas l'annulation."
         self.message_user(request, message)
+
+
+@admin.register(Application)
+class ApplicationAdmin(admin.ModelAdmin):
+    list_display = ("mission", "applicant", "proposed_amount", "proposed_delay_days", "status", "created_at")
+    list_filter = ("status",)
+    search_fields = ("mission__title", "applicant__email")
+    list_select_related = ("mission", "applicant")
+    readonly_fields = ("mission", "applicant", "status", "decided_at", "created_at", "updated_at")

@@ -237,4 +237,21 @@
     box.addEventListener("change", sync);
     sync();
   });
+  
+  /* 13. Montant net après commission, en direct (simple aperçu : le serveur recalcule toujours) */
+  document.querySelectorAll("[data-net-preview]").forEach(function (box) {
+    var input = document.querySelector("[data-net-source]");
+    var out = box.querySelector("strong");
+    if (!input || !out) return;
+    var fee = parseFloat(box.getAttribute("data-fee")) || 0;
+    var currency = box.getAttribute("data-currency") || "";
+    function update() {
+      var value = parseFloat(String(input.value).replace(",", "."));
+      if (!isFinite(value) || value <= 0) { out.textContent = "—"; return; }
+      var net = Math.round(value * (100 - fee)) / 100;
+      out.textContent = net.toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " " + currency;
+    }
+    input.addEventListener("input", update);
+    update();
+  });
 })();

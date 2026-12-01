@@ -34,13 +34,24 @@
 
         <div class="mt-6">
           {% if is_owner %}
-            {% if mission.is_editable %}<a href="{% url 'missions:update' mission.pk %}" class="btn btn-primary w-full">Modifier ma mission</a>{% endif %}
+            {% if nb_candidatures %}
+              <a href="{% url 'missions:received' mission.pk %}" class="btn btn-primary btn-glow w-full">Voir les candidatures ({{ nb_candidatures }})</a>
+            {% elif mission.is_editable %}
+              <a href="{% url 'missions:update' mission.pk %}" class="btn btn-primary w-full">Modifier ma mission</a>
+            {% endif %}
             <a href="{% url 'missions:mine' %}" class="btn btn-ghost mt-2 w-full">Mes missions</a>
           {% elif not user.is_authenticated %}
             <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-glow w-full">Se connecter pour candidater</a>
             <p class="help mt-3 text-center">Pas encore de compte ? <a href="{% url 'accounts:signup_choice' %}" class="font-semibold text-primary hover:underline">Inscrivez-vous</a></p>
           {% elif user.can_apply_to_missions %}
-            <p class="notice-box">Les candidatures ouvrent très bientôt sur Global Service Congo.</p>
+            {% if candidature %}
+              <p class="notice-box">Vous avez candidaté · <strong class="text-ink">{{ candidature.get_status_display }}</strong></p>
+              <a href="{% url 'missions:my_applications' %}" class="btn btn-ghost mt-2 w-full">Mes candidatures</a>
+            {% elif mission.status == "OUVERTE" %}
+              <a href="{% url 'missions:apply' mission.pk %}" class="btn btn-primary btn-glow w-full">Proposer mes services</a>
+            {% else %}
+              <p class="notice-box">Cette mission n'accepte plus de candidatures.</p>
+            {% endif %}
           {% else %}
             <p class="notice-box">Seuls les freelances et les entreprises peuvent candidater aux missions.</p>
           {% endif %}

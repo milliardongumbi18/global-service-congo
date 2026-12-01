@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Candidater · {{ mission.title }} · Global Service Congo{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <a href="{% url 'missions:detail' mission.pk %}" class="text-sm text-muted hover:text-ink">← Retour à la mission</a>
+  <h1 class="mt-3 text-[clamp(1.8rem,4vw,2.4rem)] font-extrabold">Proposer mes services</h1>
+
+  <div class="detail-grid mt-8">
+    <form method="post" class="glass form-card max-w-none grid gap-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+      {% endif %}
+      <div class="form-grid form-grid-2">
+        {% include "partials/_field.html" with field=form.proposed_amount %}
+        {% include "partials/_field.html" with field=form.proposed_delay_days %}
+      </div>
+      <p class="net-preview" data-net-preview data-fee="{{ commission_pct }}" data-currency="{{ mission.currency }}">
+        Vous recevrez : <strong>{{ net_initial|floatformat:"-2" }} {{ mission.currency }}</strong>
+        <span class="block text-[13px] text-muted">après la commission de {{ commission_pct }} % de Global Service Congo, versés quand le client valide le travail.</span>
+      </p>
+      {% include "partials/_field.html" with field=form.cover_letter %}
+      <button type="submit" class="btn btn-primary btn-glow w-full" data-loading-text="Envoi…">Envoyer ma candidature</button>
+    </form>
+
+    <aside class="detail-side">
+      <div class="glass p-6">
+        <span class="tag tag-blue">{{ mission.category }}</span>
+        <h2 class="mt-3 text-lg font-bold leading-snug">{{ mission.title }}</h2>
+        <dl class="fact-list">
+          <div><dt>Budget du client</dt><dd>{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</dd></div>
+          <div><dt>Livraison avant le</dt><dd>{{ mission.deadline|date:"j F Y" }}</dd></div>
+          <div><dt>Lieu</dt><dd>{% if mission.is_remote %}À distance{% else %}{{ mission.city }}{% endif %}</dd></div>
+          <div><dt>Publiée par</dt><dd>{{ mission.owner.public_name }}</dd></div>
+        </dl>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
