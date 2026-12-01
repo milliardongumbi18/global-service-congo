@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Global Service Congo · Freelances et entreprises de confiance en RDC{% endblock %}
 
@@ -47,10 +48,7 @@
       </svg>
 
       {# Logo en grand, l'anneau tourne lentement #}
-      <svg class="ring depth-1" viewBox="0 0 100 100">
-        <g class="ring-spin"><use href="#gsc-ring-arcs"/></g>
-        <use href="#gsc-ring-core"/>
-      </svg>
+      <img class="ring depth-1" src="{% static 'img/logo-gsc-512.webp' %}" alt="" width="512" height="512">
 
       <div class="glass spot hc hc-apply depth-2">
         <div class="flex items-center justify-between gap-2">

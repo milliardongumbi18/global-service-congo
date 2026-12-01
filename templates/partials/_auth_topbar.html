@@ -1,6 +1,7 @@
+{% load static %}
 <div class="auth-topbar">
   <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 whitespace-nowrap font-display text-[17px] font-bold tracking-tight" aria-label="Global Service Congo, accueil">
-    <svg class="size-10 shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#gsc-ring-arcs"/><use href="#gsc-ring-core"/></svg>
+    <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-full">
     <span class="hidden min-[420px]:inline">Global Service Congo</span>
   </a>
   <div class="flex items-center gap-2">

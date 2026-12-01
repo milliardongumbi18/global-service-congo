@@ -7,6 +7,7 @@ variables d'environnement, via django-environ.
 En local : fichier .env. Sur Render : tableau de bord.
 """
 from pathlib import Path
+from datetime import timedelta
 
 import environ
 
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "core",
     "locations",
     "accounts",
+    "axes",
 ]
 
 MIDDLEWARE = [
@@ -53,7 +55,9 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.SuspendedUserLogoutMiddleware",  # après l'authentification et les messages
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",  # toujours en dernier
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -96,6 +100,30 @@ AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "core:home"
+
+# Axes vérifie d'abord si la connexion est bloquée, puis Django vérifie le mot de passe
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# --- Protection contre la force brute (django-axes) -------------------------
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=30)
+# Blocage par COMBINAISON email + IP : un attaquant ne peut pas bloquer un compte depuis n'importe où
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True  # une connexion réussie remet le compteur à zéro
+AXES_LOCKOUT_TEMPLATE = "accounts/lockout.html"
+AXES_USERNAME_CALLABLE = "accounts.security.axes_username"
+AXES_CLIENT_IP_CALLABLE = "accounts.security.axes_client_ip"
+# En production derrière le proxy de Render : True (on le vérifiera au déploiement)
+BEHIND_PROXY = env.bool("BEHIND_PROXY", default=False)
+
+# --- E-mails -----------------------------------------------------------------
+# En local : les e-mails s'affichent dans le terminal. En production : un vrai service d'envoi.
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Global Service Congo <no-reply@globalservicecongo.local>")
+PASSWORD_RESET_TIMEOUT = 60 * 60  # lien de réinitialisation valable 1 heure (3 jours par défaut)
 
 # Argon2 en premier : l'algorithme recommandé, conçu pour résister au cassage par carte graphique.
 # Les autres restent listés pour pouvoir lire d'anciens mots de passe.

@@ -22,6 +22,9 @@
         {% endif %}
         {% include "partials/_field.html" with field=form.username icon="mail" %}
         {% include "partials/_field.html" with field=form.password icon="lock" toggle=True %}
+          <div class="-mt-3 text-right">
+            <a href="{% url 'accounts:password_reset' %}" class="text-sm font-semibold text-primary hover:underline">Mot de passe oublié ?</a>
+        </div>
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="btn btn-primary btn-glow w-full" data-loading-text="Connexion…">Se connecter</button>
       </form>

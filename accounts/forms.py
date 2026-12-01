@@ -1,7 +1,14 @@
 import re
 
 from django import forms
-from django.contrib.auth.forms import AdminUserCreationForm, AuthenticationForm, BaseUserCreationForm, UserChangeForm
+from django.contrib.auth.forms import (
+    AdminUserCreationForm,
+    AuthenticationForm,
+    BaseUserCreationForm,
+    PasswordResetForm,
+    SetPasswordForm,
+    UserChangeForm,
+)
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.urls import reverse
@@ -172,3 +179,24 @@ class EmailAuthenticationForm(AuthenticationForm):
         super().confirm_login_allowed(user)  # refuse les comptes désactivés
         if user.is_suspended:
             raise ValidationError(self.error_messages["suspended"], code="suspended")
+
+
+# ------------------------------------------------------------------ Mot de passe oublié
+class GSCPasswordResetForm(PasswordResetForm):
+    """Recherche l'email sans tenir compte des majuscules (comportement de Django)
+    et n'indique JAMAIS si un compte existe : la page de confirmation est la même dans tous les cas."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["email"].label = "Adresse e-mail"
+        self.fields["email"].widget.attrs.update({"class": "input", "autocomplete": "email"})
+
+
+class GSCSetPasswordForm(SetPasswordForm):
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        self.fields["new_password1"].label = "Nouveau mot de passe"
+        self.fields["new_password1"].help_text = "Au moins 10 caractères, pas uniquement des chiffres."
+        self.fields["new_password2"].label = "Confirmez le mot de passe"
+        for name in ("new_password1", "new_password2"):
+            self.fields[name].widget.attrs.update({"class": "input", "autocomplete": "new-password"})
