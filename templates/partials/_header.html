@@ -9,7 +9,7 @@
 
     {% if not minimal %}
       <nav class="ml-6 hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
-        <a class="nav-link" href="{% url 'core:home' %}#missions">Missions</a>
+        <a class="nav-link" href="{% url 'missions:list' %}">Missions</a>
         <a class="nav-link" href="{% url 'core:home' %}#prestataires">Prestataires</a>
         <a class="nav-link" href="{% url 'core:home' %}#comment">Comment ça marche</a>
       </nav>

@@ -113,6 +113,16 @@ class User(AbstractUser):
         if self.account_type == self.AccountType.ENTREPRISE:
             return getattr(self, "company_profile", None)
         return None
+    
+    @property
+    def public_name(self):
+        """Nom affiché publiquement : jamais l'email ni le téléphone (vie privée)."""
+        if self.account_type == self.AccountType.ENTREPRISE:
+            profile = self.profile
+            if profile and profile.company_name:
+                return profile.company_name
+        initiale = f" {self.last_name[:1]}." if self.last_name else ""
+        return f"{self.first_name}{initiale}".strip() or "Membre GSC"
 
 
 # ============================================================== Compétences
