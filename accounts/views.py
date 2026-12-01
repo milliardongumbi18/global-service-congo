@@ -5,11 +5,16 @@ from django.http import Http404
 from django.shortcuts import redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
-from django.views.generic import DetailView, FormView, TemplateView
+from django.db.models import F, Q
+from django.views.generic import DetailView, FormView, ListView, TemplateView
+
+from core.text import normaliser
 
 from missions.models import Application, Mission
 
-from .forms import AccountInfoForm, CompanyProfileForm, EmailAuthenticationForm, FreelanceProfileForm, SignupForm
+from .forms import (
+    AccountInfoForm, CompanyProfileForm, EmailAuthenticationForm, FreelanceProfileForm, ProviderFilterForm, SignupForm,
+)
 from .models import User
 
 import logging
@@ -201,5 +206,68 @@ class PublicProfileView(DetailView):
             missions_terminees=Application.objects.filter(
                 applicant=prestataire, status=Application.Status.ACCEPTEE, mission__status=Mission.Status.VALIDEE,
             ).count(),
+        )
+        return context
+
+
+def prestataires_visibles():
+    """Prestataires affichables : comptes actifs, non suspendus, avec un profil minimum
+    (un métier pour un freelance, un nom pour une entreprise). Pas de fiche vide dans la recherche."""
+    return User.objects.filter(is_active=True, is_suspended=False).filter(
+        Q(account_type=User.AccountType.FREELANCE, freelance_profile__title__gt="")
+        | Q(account_type=User.AccountType.ENTREPRISE, company_profile__company_name__gt="")
+    )
+
+
+class ProviderListView(ListView):
+    """Recherche de prestataires, accessible à tous."""
+
+    template_name = "accounts/provider_list.html"
+    context_object_name = "prestataires"
+    paginate_by = 12
+
+    def get_queryset(self):
+        qs = prestataires_visibles()
+        self.filter_form = ProviderFilterForm(self.request.GET)
+        self.filter_form.is_valid()  # on garde les filtres valides, on ignore les autres
+        data = getattr(self.filter_form, "cleaned_data", {})
+
+        if data.get("q"):
+            q = data["q"].strip()
+            q_norm = normaliser(q)  # « electricite » trouve « Électricité » via le nom normalisé des compétences
+            qs = qs.filter(
+                Q(freelance_profile__title__icontains=q) | Q(freelance_profile__bio__icontains=q)
+                | Q(company_profile__company_name__icontains=q) | Q(company_profile__sector__icontains=q)
+                | Q(freelance_profile__skills__search_name__contains=q_norm)
+                | Q(company_profile__skills__search_name__contains=q_norm)
+            )
+        if data.get("competence"):
+            c = data["competence"]
+            qs = qs.filter(Q(freelance_profile__skills=c) | Q(company_profile__skills=c))
+        if data.get("ville"):
+            qs = qs.filter(city=data["ville"])
+        if data.get("type") == "freelance":
+            qs = qs.filter(account_type=User.AccountType.FREELANCE)
+        elif data.get("type") == "entreprise":
+            qs = qs.filter(account_type=User.AccountType.ENTREPRISE)
+        if data.get("disponible"):
+            # Une entreprise n'a pas de case « disponible » : elle reste dans les résultats
+            qs = qs.filter(Q(account_type=User.AccountType.ENTREPRISE) | Q(freelance_profile__is_available=True))
+
+        return (
+            qs.distinct()  # les jointures sur les compétences peuvent dupliquer une ligne
+            .select_related("city", "freelance_profile", "company_profile")
+            .prefetch_related("freelance_profile__skills", "company_profile__skills")
+            .order_by(F("last_login").desc(nulls_last=True), "-date_joined")  # les plus actifs d'abord
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context.update(
+            filter_form=self.filter_form,
+            querystring=params.urlencode(),
+            filtres_actifs=any(v for v in params.values()),
         )
         return context

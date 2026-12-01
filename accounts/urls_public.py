@@ -6,5 +6,6 @@ from . import views
 app_name = "profiles"
 
 urlpatterns = [
+    path("", views.ProviderListView.as_view(), name="list"),
     path("<int:pk>/", views.PublicProfileView.as_view(), name="detail"),
 ]

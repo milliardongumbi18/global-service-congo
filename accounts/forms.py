@@ -294,3 +294,28 @@ class CompanyProfileForm(SkillsMixin, forms.ModelForm):
         self.fields["website"].widget.attrs["placeholder"] = "https://…"
         self.fields["skills"].label = "Services proposés"
         styliser(self)
+
+
+# ------------------------------------------------------------------ Recherche de prestataires
+class ProviderFilterForm(forms.Form):
+    """Filtres de /prestataires/ (paramètres GET). Une valeur invalide est simplement ignorée."""
+
+    TYPES = [("", "Freelances et entreprises"), ("freelance", "Freelances"), ("entreprise", "Entreprises")]
+
+    q = forms.CharField(label="Recherche", required=False, max_length=80)
+    competence = forms.ModelChoiceField(
+        label="Compétence", queryset=Skill.objects.filter(is_active=True).order_by("name"),
+        to_field_name="slug", required=False, empty_label="Toutes les compétences",
+    )
+    ville = forms.ModelChoiceField(
+        label="Ville", queryset=City.objects.active(), required=False, empty_label="Toutes les villes",
+    )
+    type = forms.ChoiceField(label="Type", choices=TYPES, required=False)
+    disponible = forms.BooleanField(label="Disponibles uniquement", required=False)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["q"].widget.attrs.update({"placeholder": "Électricien, logo, traduction…", "type": "search"})
+        for name, field in self.fields.items():
+            if name != "disponible":
+                field.widget.attrs.setdefault("class", "input")
