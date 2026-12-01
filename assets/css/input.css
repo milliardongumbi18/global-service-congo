@@ -483,3 +483,14 @@
   .todo-row:hover { border-color: color-mix(in srgb, var(--gsc-primary) 45%, var(--gsc-line)); }
   @media (max-width: 480px) { .todo-row { flex-wrap: wrap; } .todo-row .truncate { flex-basis: 100%; order: -1; white-space: normal; } }
 }
+
+/* -------------------------------------------------------- Profil : compétences en pastilles */
+@layer components {
+  .skill-chips { display: flex; flex-wrap: wrap; gap: 8px; max-height: 260px; overflow-y: auto; padding: 2px; }
+  .skill-chip { position: relative; display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px; font-size: 14px; cursor: pointer; border: 1px solid var(--gsc-line); background: var(--gsc-surface); transition: background-color 0.2s, border-color 0.2s; }
+  .skill-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .skill-chip:has(input:checked) { color: var(--gsc-primary); font-weight: 600; border-color: var(--gsc-primary); background: color-mix(in srgb, var(--gsc-primary) 14%, transparent); }
+  .skill-chip:has(input:focus-visible) { outline: 2px solid var(--gsc-primary); outline-offset: 2px; }
+  .skill-chip:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+  .skill-chip[hidden] { display: none; }
+}

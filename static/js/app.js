@@ -254,4 +254,38 @@
     input.addEventListener("input", update);
     update();
   });
+
+  /* 14. Compétences : filtre par premières lettres (sans accents), compteur et limite */
+  function sansAccents(texte) {
+    return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  document.querySelectorAll("[data-skill-picker]").forEach(function (picker) {
+    var filtre = picker.querySelector("[data-skill-filter]");
+    var vide = picker.querySelector("[data-skill-empty]");
+    var compteur = picker.querySelector("[data-skill-count]");
+    var max = parseInt(picker.getAttribute("data-max"), 10) || 10;
+    var pastilles = Array.prototype.slice.call(picker.querySelectorAll(".skill-chip"));
+    var cases = pastilles.map(function (p) { return p.querySelector("input"); });
+
+    function majCompteur() {
+      var n = cases.filter(function (c) { return c.checked; }).length;
+      if (compteur) compteur.textContent = n + " / " + max;
+      cases.forEach(function (c) { c.disabled = !c.checked && n >= max; });
+    }
+    function filtrer() {
+      var q = sansAccents(filtre.value.trim());
+      var visibles = 0;
+      pastilles.forEach(function (p) {
+        var mots = sansAccents(p.getAttribute("data-skill-name")).split(/[\s\/'-]+/);
+        // « élec » trouve « Électricité » ; « web » trouve « Développement web »
+        var ok = !q || mots.some(function (m) { return m.indexOf(q) === 0; }) || sansAccents(p.getAttribute("data-skill-name")).indexOf(q) === 0;
+        p.hidden = !ok && !p.querySelector("input").checked;  // une compétence cochée reste visible
+        if (!p.hidden) visibles++;
+      });
+      if (vide) vide.classList.toggle("hidden", visibles > 0);
+    }
+    if (filtre) { filtre.classList.remove("hidden"); filtre.addEventListener("input", filtrer); }
+    cases.forEach(function (c) { c.addEventListener("change", majCompteur); });
+    majCompteur();
+  });
 })();

@@ -1,0 +1,13 @@
+{# Compétences : cases à cocher en « pastilles ». Sans JavaScript : toutes visibles. Avec : filtre et compteur. #}
+<fieldset data-skill-picker data-max="10">
+  <legend class="label">{{ field.label }}</legend>
+  <input type="search" class="input mb-3 hidden" placeholder="Rechercher : élec, plomb, web…" aria-label="Rechercher une compétence" data-skill-filter>
+  <div class="skill-chips">
+    {% for choice in field %}
+      <label class="skill-chip" data-skill-name="{{ choice.choice_label }}">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+  <p class="help skill-empty hidden" data-skill-empty>Aucune compétence trouvée. Elle manque ? Écrivez-nous, nous l'ajouterons.</p>
+  <p class="help">{{ field.help_text }} <strong class="text-ink" data-skill-count></strong></p>
+  {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</fieldset>

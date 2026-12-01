@@ -11,6 +11,7 @@ urlpatterns = [
     path("inscription/<slug:account_type>/", views.SignupView.as_view(), name="signup"),
     path("connexion/", views.GSCLoginView.as_view(), name="login"),
     path("deconnexion/", views.GSCLogoutView.as_view(), name="logout"),
+    path("profil/", views.ProfileEditView.as_view(), name="profile_edit"),
 
     # Mot de passe oublié (vues fournies par Django, avec nos templates)
     path("mot-de-passe/oublie/", views.GSCPasswordResetView.as_view(), name="password_reset"),

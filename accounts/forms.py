@@ -14,9 +14,10 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from locations.forms import CountryCityFieldsMixin
 from locations.models import City, Country
 
-from .models import User
+from .models import CompanyProfile, FreelanceProfile, Skill, User
 
 # ------------------------------------------------------------------ Admin
 class GSCAdminUserCreationForm(AdminUserCreationForm):
@@ -198,3 +199,98 @@ class GSCSetPasswordForm(SetPasswordForm):
         self.fields["new_password2"].label = "Confirmez le mot de passe"
         for name in ("new_password1", "new_password2"):
             self.fields[name].widget.attrs.update({"class": "input", "autocomplete": "new-password"})
+
+
+# ------------------------------------------------------------------ Profil
+MAX_COMPETENCES = 10
+
+
+class AccountInfoForm(CountryCityFieldsMixin, forms.ModelForm):
+    """Informations personnelles, pour tous les comptes.
+    L'email et le type de compte ne sont PAS dans la liste : impossible de les changer ici,
+    même en trafiquant la requête (Django ignore les champs absents de Meta.fields)."""
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "phone", "city", "district")
+        labels = {"first_name": "Prénom", "last_name": "Nom", "district": "Commune / quartier"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setup_country_city(required=True)
+        for name in ("first_name", "last_name", "phone"):
+            self.fields[name].required = True
+        self.fields["phone"].help_text = "Jamais affiché publiquement."
+        self.fields["phone"].widget.attrs.update({"inputmode": "tel", "autocomplete": "tel"})
+        self.fields["district"].help_text = "Facultatif. N'est pas affiché sur votre profil public."
+        for field in self.fields.values():
+            field.widget.attrs.setdefault("class", "input")
+
+    def clean(self):
+        cleaned = super().clean()
+        self.clean_country_city(cleaned)
+        country = cleaned.get("country")
+        if cleaned.get("phone"):
+            cleaned["phone"] = normaliser_telephone(cleaned["phone"], country.phone_prefix if country else "")
+        return cleaned
+
+
+class SkillsMixin:
+    """Compétences : cases à cocher (filtrées en direct par le JavaScript), 10 au maximum."""
+
+    def setup_skills(self):
+        field = self.fields["skills"]
+        field.queryset = Skill.objects.filter(is_active=True).order_by("name")
+        field.help_text = f"Jusqu'à {MAX_COMPETENCES}. Tapez les premières lettres pour trouver une compétence."
+
+    def clean_skills(self):
+        skills = self.cleaned_data["skills"]
+        if len(skills) > MAX_COMPETENCES:
+            raise ValidationError(f"Choisissez {MAX_COMPETENCES} compétences au maximum.")
+        return skills
+
+
+def styliser(form, sauf=("skills", "is_available")):
+    for name, field in form.fields.items():
+        if name not in sauf:
+            field.widget.attrs.setdefault("class", "input")
+
+
+class FreelanceProfileForm(SkillsMixin, forms.ModelForm):
+    class Meta:
+        model = FreelanceProfile
+        fields = ("title", "bio", "skills", "hourly_rate", "currency", "is_available")
+        widgets = {"bio": forms.Textarea(attrs={"rows": 6}), "skills": forms.CheckboxSelectMultiple}
+        labels = {
+            "title": "Votre métier principal", "bio": "Présentation", "hourly_rate": "Tarif indicatif",
+            "is_available": "Je suis disponible pour de nouvelles missions",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setup_skills()
+        self.fields["title"].required = True
+        self.fields["title"].widget.attrs["placeholder"] = "Ex. Électricien, Développeuse web"
+        self.fields["bio"].widget.attrs["placeholder"] = "Votre expérience, vos réalisations, votre façon de travailler…"
+        self.fields["bio"].help_text = "2 000 caractères maximum. Pas de numéro de téléphone ni d'email : les échanges passent par la plateforme."
+        self.fields["hourly_rate"].help_text = "Facultatif. Par heure ou par jour, à préciser dans votre présentation."
+        self.fields["hourly_rate"].widget.attrs.update({"min": "0", "step": "0.01", "inputmode": "decimal"})
+        styliser(self)
+
+
+class CompanyProfileForm(SkillsMixin, forms.ModelForm):
+    class Meta:
+        model = CompanyProfile
+        fields = ("company_name", "sector", "description", "skills", "website", "rccm")
+        widgets = {"description": forms.Textarea(attrs={"rows": 6}), "skills": forms.CheckboxSelectMultiple}
+        labels = {"company_name": "Nom de l'entreprise", "description": "Présentation", "website": "Site web"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.setup_skills()
+        self.fields["company_name"].required = True
+        self.fields["sector"].widget.attrs["placeholder"] = "Ex. BTP, Informatique, Événementiel"
+        self.fields["description"].help_text = "3 000 caractères maximum."
+        self.fields["website"].widget.attrs["placeholder"] = "https://…"
+        self.fields["skills"].label = "Services proposés"
+        styliser(self)
