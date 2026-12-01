@@ -1,11 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from .forms import MissionForm
+from .forms import MissionFilterForm, MissionForm
 from .models import Mission
 
 
@@ -91,3 +92,67 @@ class MissionCancelView(PublisherRequiredMixin, View):
         else:
             messages.error(request, "Cette mission ne peut plus être annulée par vous. Contactez l'équipe GSC si besoin.")
         return redirect("missions:mine")
+
+
+# ============================================================== Pages publiques
+class MissionListView(ListView):
+    """Missions ouvertes, avec filtres. Accessible à tous, même sans compte."""
+
+    template_name = "missions/mission_list.html"
+    context_object_name = "missions"
+    paginate_by = 12
+
+    def get_queryset(self):
+        qs = Mission.objects.ouvertes().select_related("category", "city")
+        self.filter_form = MissionFilterForm(self.request.GET)
+        self.filter_form.is_valid()  # on garde les filtres valides, on ignore les autres
+        data = getattr(self.filter_form, "cleaned_data", {})
+
+        if data.get("q"):
+            q = data["q"].strip()
+            qs = qs.filter(Q(title__icontains=q) | Q(description__icontains=q) | Q(category__name__icontains=q))
+        if data.get("categorie"):
+            qs = qs.filter(category=data["categorie"])
+        if data.get("ville"):
+            qs = qs.filter(city=data["ville"])
+        if data.get("distance"):
+            qs = qs.filter(is_remote=True)
+        if data.get("devise"):
+            qs = qs.filter(currency=data["devise"])
+            # Le budget minimum n'a de sens que dans une devise donnée (100 USD ≠ 100 CDF)
+            if data.get("budget_min") is not None:
+                qs = qs.filter(budget__gte=data["budget_min"])
+        if data.get("tri") == "echeance":
+            qs = qs.order_by("deadline", "-created_at")
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context.update(
+            filter_form=self.filter_form,
+            querystring=params.urlencode(),  # garde les filtres dans les liens de pagination
+            filtres_actifs=any(v for k, v in params.items() if k != "tri"),
+        )
+        return context
+
+
+class MissionDetailView(DetailView):
+    """Détail d'une mission (non masquée par la modération)."""
+
+    template_name = "missions/mission_detail.html"
+    context_object_name = "mission"
+
+    def get_queryset(self):
+        return Mission.objects.visibles().select_related("category", "city", "owner")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        mission = self.object
+        context["is_owner"] = self.request.user == mission.owner
+        context["similaires"] = (
+            Mission.objects.ouvertes().filter(category=mission.category)
+            .exclude(pk=mission.pk).select_related("category", "city")[:3]
+        )
+        return context

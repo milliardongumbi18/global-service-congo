@@ -2,6 +2,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.views.generic import TemplateView
+from missions.models import Mission
 
 # Métiers de la bande défilante (viendront du modèle Category plus tard).
 METIERS_VITRINE = [
@@ -57,5 +58,6 @@ class HomeView(TemplateView):
             commission_pct=settings.PLATFORM_FEE_PERCENT,
             exemple_montant=exemple,
             exemple_net=montant_net_prestataire(exemple),
+            missions_recentes=Mission.objects.ouvertes().select_related("category", "city")[:6],
         )
         return context

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Missions ouvertes · Global Service Congo{% endblock %}
+{% block description %}Missions ouvertes en RDC : développement, design, travaux, cours, traduction… Paiement protégé jusqu'à validation.{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h1 class="section-title">Missions ouvertes</h1>
+      <p class="section-lead mt-2">{{ paginator.count }} mission{{ paginator.count|pluralize }} accepte{{ paginator.count|pluralize:"nt" }} des candidatures.</p>
+    </div>
+    {% if user.is_authenticated and user.can_publish_missions %}
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="glass filter-bar" role="search">
+    <div class="input-wrap">
+      <span class="input-icon" aria-hidden="true">{% include "partials/_icon.html" with name="globe" %}</span>
+      <label class="sr-only" for="{{ filter_form.q.id_for_label }}">Recherche</label>
+      {{ filter_form.q }}
+    </div>
+    <div class="filter-grid">
+      <div><label class="label" for="{{ filter_form.categorie.id_for_label }}">Catégorie</label>{{ filter_form.categorie }}</div>
+      <div><label class="label" for="{{ filter_form.ville.id_for_label }}">Ville</label>{{ filter_form.ville }}</div>
+      <div><label class="label" for="{{ filter_form.devise.id_for_label }}">Devise</label>{{ filter_form.devise }}</div>
+      <div><label class="label" for="{{ filter_form.budget_min.id_for_label }}">Budget minimum</label>{{ filter_form.budget_min }}</div>
+      <div><label class="label" for="{{ filter_form.tri.id_for_label }}">Trier par</label>{{ filter_form.tri }}</div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <label class="check" for="{{ filter_form.distance.id_for_label }}">{{ filter_form.distance }}<span>À distance uniquement</span></label>
+      <div class="flex gap-2">
+        {% if filtres_actifs %}<a href="{% url 'missions:list' %}" class="btn btn-ghost">Réinitialiser</a>{% endif %}
+        <button type="submit" class="btn btn-primary">Filtrer</button>
+      </div>
+    </div>
+  </form>
+
+  {% if missions %}
+    <div class="mission-grid mt-8">
+      {% for mission in missions %}{% include "missions/_mission_card.html" %}{% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pager" aria-label="Pages">
+        {% if page_obj.has_previous %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Précédentes</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-ghost" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Suivantes →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="glass empty-state mt-8">
+      <span class="notice-icon mx-auto" style="--c: var(--gsc-b)">{% include "partials/_icon.html" with name="briefcase" %}</span>
+      {% if filtres_actifs %}
+        <h2 class="mt-6 text-xl font-bold">Aucune mission ne correspond à ces filtres</h2>
+        <p class="mx-auto mt-2 max-w-[28em] text-muted">Essayez une autre ville, une autre catégorie, ou retirez des filtres.</p>
+        <a href="{% url 'missions:list' %}" class="btn btn-ghost mt-6">Voir toutes les missions</a>
+      {% else %}
+        <h2 class="mt-6 text-xl font-bold">Aucune mission ouverte pour le moment</h2>
+        <p class="mx-auto mt-2 max-w-[28em] text-muted">Les premières missions arrivent. Vous avez un travail à faire faire ? Publiez-le gratuitement.</p>
+        <a href="{% if user.is_authenticated and user.can_publish_missions %}{% url 'missions:create' %}{% else %}{% url 'accounts:signup' 'client' %}{% endif %}" class="btn btn-primary btn-glow mt-6">Publier une mission</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
