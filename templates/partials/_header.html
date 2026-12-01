@@ -1,35 +1,22 @@
 {% load static %}
-{# En-tête unique, adapté à la page : minimal=True (connexion/inscription) → logo + thème seulement #}
+{# En-tête épuré : menu (gauche) · logo · compte. minimal=True (connexion/inscription) → logo + thème seulement #}
 {% with ns=request.resolver_match.namespace page=request.resolver_match.view_name %}
 <header class="site-header" data-header>
   <div class="wrap flex h-16 items-center gap-2 sm:h-[72px] sm:gap-3">
+    {% if not minimal %}
+      <button type="button" class="icon-btn rounded-full" data-drawer-open aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="size-5">{% include "partials/_icon.html" with name="menu" %}</span>
+      </button>
+    {% endif %}
+
     <a href="{% if user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'core:home' %}{% endif %}" class="flex shrink-0 items-center gap-2.5 font-display text-[17px] font-bold tracking-tight" aria-label="Global Service Congo, accueil">
       <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="40" height="40" class="size-9 rounded-full sm:size-10">
-      <span class="hidden whitespace-nowrap xl:inline">Global Service Congo</span>
+      <span class="hidden whitespace-nowrap md:inline">Global Service Congo</span>
     </a>
-
-    {% if not minimal %}
-      {# Navigation principale : ordinateur uniquement. La page en cours est mise en valeur. #}
-      <nav class="ml-4 hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
-        <a class="nav-link {% if ns == 'missions' and page != 'missions:mine' and page != 'missions:my_applications' %}is-active{% endif %}" href="{% url 'missions:list' %}">Missions</a>
-        <a class="nav-link {% if ns == 'profiles' %}is-active{% endif %}" href="{% url 'profiles:list' %}">Prestataires</a>
-        {% if user.is_authenticated %}
-          <a class="nav-link {% if page == 'core:dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}">Tableau de bord</a>
-        {% endif %}
-      </nav>
-    {% endif %}
 
     <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
       {% if not minimal %}
         {% if user.is_authenticated %}
-          {# Une seule action principale, masquée sur la page où elle mène déjà #}
-          {% if user.can_publish_missions %}
-            {# Toujours au même endroit, sauf sur la page de publication elle-même #}
-            {% if page != 'missions:create' %}<a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow h-10 px-4">Publier</a>{% endif %}
-          {% elif ns != 'missions' %}
-            <a href="{% url 'missions:list' %}" class="btn btn-primary btn-glow h-10 px-4">Missions</a>
-          {% endif %}
-
           {# Profil : menu du compte #}
           <details class="user-menu" data-user-menu>
             <summary class="avatar avatar-btn" aria-label="Menu du compte">{{ user.first_name|slice:":1"|upper|default:"?" }}{{ user.last_name|slice:":1"|upper }}</summary>
@@ -38,7 +25,6 @@
                 <p class="truncate font-semibold">{{ user.public_name }}</p>
                 <p class="truncate text-[13px] text-muted">{{ user.get_account_type_display }}</p>
               </div>
-              <a class="user-menu-link" href="{% url 'core:dashboard' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="grid" %}</span>Tableau de bord</a>
               <a class="user-menu-link" href="{% url 'accounts:profile_edit' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="user" %}</span>Mon profil</a>
               {% if user.can_apply_to_missions %}
                 <a class="user-menu-link" href="{% url 'profiles:detail' user.pk %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="globe" %}</span>Mon profil public</a>
@@ -55,35 +41,14 @@
           {# Déconnexion : à la place de « Connexion » #}
           <form method="post" action="{% url 'accounts:logout' %}" data-confirm="Voulez-vous vraiment vous déconnecter ?">
             {% csrf_token %}
-            <button type="submit" class="icon-btn rounded-full sm:w-auto sm:px-4" aria-label="Se déconnecter">
-              <span class="size-5 sm:hidden">{% include "partials/_icon.html" with name="logout" %}</span>
-              <span class="hidden text-sm font-semibold sm:inline">Déconnexion</span>
+            <button type="submit" class="icon-btn rounded-full" aria-label="Se déconnecter" title="Se déconnecter">
+              <span class="size-5">{% include "partials/_icon.html" with name="logout" %}</span>
             </button>
           </form>
         {% else %}
           <a href="{% url 'accounts:login' %}" class="nav-link font-semibold">Connexion</a>
           <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow h-10 px-4">S'inscrire</a>
         {% endif %}
-      {% endif %}
-
-      {% if not minimal %}
-        {# Téléphone et tablette : la navigation principale dans un menu #}
-        <details class="user-menu lg:hidden" data-user-menu>
-          <summary class="icon-btn rounded-full" aria-label="Menu"><span class="size-5">{% include "partials/_icon.html" with name="menu" %}</span></summary>
-          <div class="glass user-menu-panel">
-            <div class="user-menu-head flex items-center gap-2.5">
-              <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="32" height="32" class="size-8 rounded-full">
-              <p class="font-display font-bold">Global Service Congo</p>
-            </div>
-            <a class="user-menu-link {% if ns == 'missions' %}is-active{% endif %}" href="{% url 'missions:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Missions</a>
-            <a class="user-menu-link {% if ns == 'profiles' %}is-active{% endif %}" href="{% url 'profiles:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="user" %}</span>Prestataires</a>
-            {% if user.is_authenticated %}
-              <a class="user-menu-link {% if page == 'core:dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="grid" %}</span>Tableau de bord</a>
-            {% else %}
-              <a class="user-menu-link" href="{% url 'core:home' %}#comment"><span class="size-[18px]">{% include "partials/_icon.html" with name="shield" %}</span>Comment ça marche</a>
-            {% endif %}
-          </div>
-        </details>
       {% endif %}
 
       <button type="button" class="icon-btn rounded-full" data-theme-toggle aria-label="Passer au thème clair">
@@ -93,4 +58,39 @@
     </div>
   </div>
 </header>
+
+{% if not minimal %}
+{# Menu latéral gauche. Placé HORS de l'en-tête : le flou de l'en-tête casserait sa position fixe. #}
+<div class="drawer" id="menu-principal" hidden data-drawer>
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <nav class="drawer-panel" aria-label="Menu principal">
+    <div class="drawer-head">
+      <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="36" height="36" class="size-9 rounded-full">
+      <p class="flex-1 font-display text-[17px] font-bold leading-tight">Global Service Congo</p>
+      <button type="button" class="icon-btn rounded-full" data-drawer-close aria-label="Fermer le menu">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    {% if user.is_authenticated and user.can_publish_missions %}
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow w-full">Publier une mission</a>
+    {% endif %}
+
+    <div class="grid gap-1">
+      {% if user.is_authenticated %}
+        <a class="user-menu-link {% if page == 'core:dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="grid" %}</span>Tableau de bord</a>
+      {% else %}
+        <a class="user-menu-link {% if page == 'core:home' %}is-active{% endif %}" href="{% url 'core:home' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="home" %}</span>Accueil</a>
+      {% endif %}
+      <a class="user-menu-link {% if ns == 'missions' and page != 'missions:mine' and page != 'missions:my_applications' %}is-active{% endif %}" href="{% url 'missions:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Missions</a>
+      <a class="user-menu-link {% if ns == 'profiles' %}is-active{% endif %}" href="{% url 'profiles:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="user" %}</span>Prestataires</a>
+      {% if not user.is_authenticated %}
+        <a class="user-menu-link" href="{% url 'core:home' %}#comment" data-drawer-close><span class="size-[18px]">{% include "partials/_icon.html" with name="shield" %}</span>Comment ça marche</a>
+      {% endif %}
+    </div>
+
+    <p class="mt-auto pt-6 text-[13px] text-muted">Paiement protégé jusqu'à la validation du travail.</p>
+  </nav>
+</div>
+{% endif %}
 {% endwith %}
