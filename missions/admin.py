@@ -1,6 +1,7 @@
 from django.contrib import admin
 
-from .models import Application, Category, Mission
+from .models import Application, Category, InvalidTransition, Mission
+from .services import annuler_mission
 
 
 @admin.register(Category)
@@ -8,6 +9,7 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ("name", "slug", "is_active")
     list_editable = ("is_active",)
     search_fields = ("name",)
+
 
 class ApplicationInline(admin.TabularInline):
     """Candidatures affichées sous chaque mission, en lecture seule."""
@@ -21,6 +23,8 @@ class ApplicationInline(admin.TabularInline):
 
     def has_add_permission(self, request, obj=None):
         return False
+
+
 @admin.register(Mission)
 class MissionAdmin(admin.ModelAdmin):
     list_display = ("title", "owner", "category", "budget", "currency", "status", "is_hidden", "created_at")
@@ -47,10 +51,11 @@ class MissionAdmin(admin.ModelAdmin):
     def annuler(self, request, queryset):
         annulees, refusees = 0, 0
         for mission in queryset:
-            if mission.can_transition_to(Mission.Status.ANNULEE):
-                mission.transition_to(Mission.Status.ANNULEE)
+            try:
+                # Même service que pour l'auteur : les candidatures en attente sont refusées
+                annuler_mission(mission, par_admin=True)
                 annulees += 1
-            else:
+            except InvalidTransition:
                 refusees += 1
         message = f"{annulees} mission(s) annulée(s)."
         if refusees:

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Candidatures reçues · {{ mission.title }} · Global Service Congo{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <a href="{% url 'missions:mine' %}" class="text-sm text-muted hover:text-ink">← Mes missions</a>
+
+  <div class="section-head mt-4">
+    <div class="min-w-0">
+      <span class="tag tag-{{ mission.status_color }}">{{ mission.get_status_display }}</span>
+      <h1 class="section-title mt-3">Candidatures reçues</h1>
+      <p class="section-lead mt-2">
+        <a href="{% url 'missions:detail' mission.pk %}" class="hover:underline">{{ mission.title }}</a>
+        · Budget {{ mission.budget|floatformat:"-2" }} {{ mission.currency }}
+      </p>
+    </div>
+  </div>
+
+  {% if mission.status == "ATTENTE_PAIEMENT" %}
+    <p class="notice-box mb-6">Vous avez choisi votre prestataire. Prochaine étape : bloquer le paiement sur la plateforme (bientôt disponible).</p>
+  {% elif peut_decider and candidatures %}
+    <p class="help mb-6">Comparez les propositions. Quand vous en acceptez une, les autres sont refusées automatiquement.</p>
+  {% endif %}
+
+  {% if candidatures %}
+    <div class="grid gap-3">
+      {% for candidature in candidatures %}
+        {% with prestataire=candidature.applicant profil=candidature.applicant.profile %}
+          <article class="glass p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="tag tag-{{ candidature.status_color }}">{{ candidature.get_status_display }}</span>
+                  <span class="text-[13px] text-muted">{{ prestataire.get_account_type_display }}</span>
+                </div>
+                {# Seulement le nom public : ni email ni téléphone (vie privée) #}
+                <h2 class="mt-2 text-lg font-bold">{{ prestataire.public_name }}</h2>
+                {% if profil.title or profil.sector %}
+                  <p class="text-sm text-muted">{{ profil.title|default:profil.sector }}</p>
+                {% endif %}
+              </div>
+              <div>
+                <p class="font-display text-2xl font-extrabold whitespace-nowrap">{{ candidature.proposed_amount|floatformat:"-2" }} {{ mission.currency }}</p>
+                <p class="text-[13px] text-muted">Livraison en {{ candidature.proposed_delay_days }} jour{{ candidature.proposed_delay_days|pluralize }}</p>
+              </div>
+            </div>
+
+            {# linebreaksbr échappe le texte du prestataire (protection XSS) #}
+            <div class="prose-text mt-4">{{ candidature.cover_letter|linebreaksbr }}</div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-[13px] text-muted">Reçue il y a {{ candidature.created_at|timesince }} · Membre depuis {{ prestataire.date_joined|date:"F Y" }}</span>
+              {% if peut_decider and candidature.status == "EN_ATTENTE" %}
+                <div class="flex gap-2">
+                  <form method="post" action="{% url 'missions:reject' candidature.pk %}" data-confirm="Refuser cette candidature ?">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost px-4 text-brand-red">Refuser</button>
+                  </form>
+                  <form method="post" action="{% url 'missions:accept' candidature.pk %}" data-confirm="Choisir {{ prestataire.public_name }} pour {{ candidature.proposed_amount|floatformat:'-2' }} {{ mission.currency }} ? Les autres candidatures seront refusées.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-glow px-5">Accepter</button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass empty-state">
+      <span class="notice-icon mx-auto" style="--c: var(--gsc-b)">{% include "partials/_icon.html" with name="briefcase" %}</span>
+      <h2 class="mt-6 text-xl font-bold">Aucune candidature pour le moment</h2>
+      <p class="mx-auto mt-2 max-w-[28em] text-muted">Les prestataires intéressés apparaîtront ici. Vous pourrez comparer leurs prix, délais et messages.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -30,13 +30,26 @@
           </div>
           <div class="mission-row-side">
             <span class="font-display text-xl font-extrabold whitespace-nowrap">{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</span>
+            {% if mission.nb_candidatures %}
+              <a href="{% url 'missions:received' mission.pk %}" class="btn btn-primary px-4">
+                Candidatures ({{ mission.nb_candidatures }}){% if mission.nb_en_attente and mission.is_editable %} · {{ mission.nb_en_attente }} en attente{% endif %}
+              </a>
+            {% endif %}
             {% if mission.is_editable %}
               <div class="flex gap-2">
-                <a href="{% url 'missions:update' mission.pk %}" class="btn btn-ghost px-4">Modifier</a>
-                <form method="post" action="{% url 'missions:cancel' mission.pk %}" data-confirm="Annuler cette mission ? Cette action est définitive.">
-                  {% csrf_token %}
-                  <button type="submit" class="btn btn-ghost px-4 text-brand-red">Annuler</button>
-                </form>
+                {% if mission.nb_candidatures %}
+                  {# Des prestataires ont déjà proposé : on ne modifie plus, on peut seulement annuler #}
+                  <form method="post" action="{% url 'missions:cancel' mission.pk %}" data-confirm="Annuler cette mission ? Les candidatures en attente seront refusées. Cette action est définitive.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost px-4 text-brand-red">Annuler</button>
+                  </form>
+                {% else %}
+                  <a href="{% url 'missions:update' mission.pk %}" class="btn btn-ghost px-4">Modifier</a>
+                  <form method="post" action="{% url 'missions:delete' mission.pk %}" data-confirm="Supprimer cette mission ? Elle disparaîtra définitivement.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost px-4 text-brand-red">Supprimer</button>
+                  </form>
+                {% endif %}
               </div>
             {% endif %}
           </div>

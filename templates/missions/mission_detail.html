@@ -34,7 +34,11 @@
 
         <div class="mt-6">
           {% if is_owner %}
-            {% if mission.is_editable %}<a href="{% url 'missions:update' mission.pk %}" class="btn btn-primary w-full">Modifier ma mission</a>{% endif %}
+            {% if nb_candidatures %}
+              <a href="{% url 'missions:received' mission.pk %}" class="btn btn-primary btn-glow w-full">Voir les candidatures ({{ nb_candidatures }})</a>
+            {% elif mission.is_editable %}
+              <a href="{% url 'missions:update' mission.pk %}" class="btn btn-primary w-full">Modifier ma mission</a>
+            {% endif %}
             <a href="{% url 'missions:mine' %}" class="btn btn-ghost mt-2 w-full">Mes missions</a>
           {% elif not user.is_authenticated %}
             <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary btn-glow w-full">Se connecter pour candidater</a>

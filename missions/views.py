@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
@@ -9,6 +9,7 @@ from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import ApplicationForm, MissionFilterForm, MissionForm
 from .models import Application, Mission
+from .services import DecisionImpossible, accepter_candidature, annuler_mission, refuser_candidature
 
 
 class PublisherRequiredMixin(LoginRequiredMixin):
@@ -57,8 +58,9 @@ class MissionUpdateView(PublisherRequiredMixin, OwnMissionsMixin, UpdateView):
     success_url = reverse_lazy("missions:mine")
 
     def get_queryset(self):
-        # Seulement ses missions ET seulement si elles sont encore ouvertes
-        return super().get_queryset().filter(status=Mission.Status.OUVERTE)
+        # Seulement ses missions, encore ouvertes ET sans aucune candidature :
+        # les prestataires ont proposé sur la base de l'annonce d'origine (budget, délai…)
+        return super().get_queryset().filter(status=Mission.Status.OUVERTE, applications__isnull=True)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -77,7 +79,10 @@ class MyMissionsView(PublisherRequiredMixin, OwnMissionsMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        return super().get_queryset().select_related("category", "city")
+        return super().get_queryset().select_related("category", "city").annotate(
+            nb_candidatures=Count("applications"),
+            nb_en_attente=Count("applications", filter=Q(applications__status=Application.Status.EN_ATTENTE)),
+        )
 
 
 class MissionCancelView(PublisherRequiredMixin, View):
@@ -87,11 +92,34 @@ class MissionCancelView(PublisherRequiredMixin, View):
 
     def post(self, request, pk):
         mission = get_object_or_404(Mission, pk=pk, owner=request.user)
-        if mission.is_editable:
-            mission.transition_to(Mission.Status.ANNULEE)
-            messages.success(request, "La mission a été annulée.")
+        try:
+            annuler_mission(mission)
+        except DecisionImpossible as erreur:
+            messages.error(request, str(erreur))
         else:
-            messages.error(request, "Cette mission ne peut plus être annulée par vous. Contactez l'équipe GSC si besoin.")
+            messages.success(request, "La mission a été annulée. Les candidatures en attente ont été refusées.")
+        return redirect("missions:mine")
+
+
+class MissionDeleteView(PublisherRequiredMixin, View):
+    """Suppression définitive : seulement une mission ouverte qui n'a reçu AUCUNE candidature.
+    Sinon on l'annule : l'historique des candidatures doit rester (traçabilité)."""
+
+    http_method_names = ["post"]
+    refus = "Cette mission a déjà reçu des candidatures : vous pouvez l'annuler, mais plus la supprimer."
+
+    def post(self, request, pk):
+        mission = get_object_or_404(Mission, pk=pk, owner=request.user)
+        if not mission.can_be_modified:
+            messages.error(request, self.refus)
+            return redirect("missions:mine")
+        try:
+            mission.delete()
+        except ProtectedError:
+            # Une candidature est arrivée entre la vérification et la suppression : PROTECT bloque
+            messages.error(request, self.refus)
+        else:
+            messages.success(request, "La mission a été supprimée.")
         return redirect("missions:mine")
 
 
@@ -152,6 +180,8 @@ class MissionDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         mission = self.object
         context["is_owner"] = self.request.user == mission.owner
+        if context["is_owner"]:
+            context["nb_candidatures"] = mission.applications.count()
         context["similaires"] = (
             Mission.objects.ouvertes().filter(category=mission.category)
             .exclude(pk=mission.pk).select_related("category", "city")[:3]
@@ -260,3 +290,71 @@ class ApplicationWithdrawView(ApplicantRequiredMixin, View):
         else:
             messages.error(request, "Cette candidature ne peut plus être retirée.")
         return redirect("missions:my_applications")
+
+
+# ============================================================== Candidatures (client)
+class ReceivedApplicationsView(PublisherRequiredMixin, ListView):
+    """Candidatures reçues sur UNE mission, visibles uniquement par son auteur."""
+
+    template_name = "missions/received_applications.html"
+    context_object_name = "candidatures"
+
+    def get_queryset(self):
+        # Protection IDOR : la mission d'un autre donne une 404
+        self.mission = get_object_or_404(
+            Mission.objects.select_related("category"), pk=self.kwargs["pk"], owner=self.request.user,
+        )
+        return (
+            self.mission.applications
+            .select_related("applicant", "applicant__freelance_profile", "applicant__company_profile")
+            .order_by("created_at")
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(mission=self.mission, peut_decider=self.mission.status == Mission.Status.OUVERTE)
+        return context
+
+
+class ApplicationDecisionView(PublisherRequiredMixin, View):
+    """Base commune à « accepter » et « refuser » : POST uniquement, sur SES missions uniquement."""
+
+    http_method_names = ["post"]
+
+    def decider(self, candidature):
+        raise NotImplementedError
+
+    def message_succes(self, candidature):
+        raise NotImplementedError
+
+    def post(self, request, pk):
+        # Protection IDOR : seulement une candidature reçue sur une mission de l'utilisateur connecté
+        candidature = get_object_or_404(
+            Application.objects.select_related("applicant"), pk=pk, mission__owner=request.user,
+        )
+        try:
+            self.decider(candidature)
+        except DecisionImpossible as erreur:
+            messages.error(request, str(erreur))
+        else:
+            messages.success(request, self.message_succes(candidature))
+        return redirect("missions:received", pk=candidature.mission_id)
+
+
+class ApplicationAcceptView(ApplicationDecisionView):
+    def decider(self, candidature):
+        accepter_candidature(candidature)
+
+    def message_succes(self, candidature):
+        return (
+            f"Vous avez choisi {candidature.applicant.public_name}. "
+            "Les autres candidatures ont été refusées automatiquement."
+        )
+
+
+class ApplicationRejectView(ApplicationDecisionView):
+    def decider(self, candidature):
+        refuser_candidature(candidature)
+
+    def message_succes(self, candidature):
+        return "Candidature refusée."
