@@ -1,9 +1,11 @@
+from unittest.mock import patch
 from django.contrib.auth.tokens import default_token_generator
 from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
+
 
 from .models import User
 
@@ -86,3 +88,14 @@ class ReinitialisationTests(TestCase):
         self.assertRedirects(response, reverse("accounts:password_reset_complete"))
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password("Nouveau-Secret-2026"))
+    def test_limite_de_3_demandes_par_heure_pour_un_email(self):
+        for _ in range(4):
+            response = self.client.post(reverse("accounts:password_reset"), {"email": "jean@exemple.cd"})
+            self.assertRedirects(response, reverse("accounts:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 3)  # la 4e demande n'envoie rien
+
+    def test_panne_du_service_email_sans_erreur_500(self):
+        with patch("django.contrib.auth.forms.EmailMultiAlternatives.send", side_effect=OSError("panne")):
+            with self.assertLogs("accounts.forms", level="ERROR"):
+                response = self.client.post(reverse("accounts:password_reset"), {"email": "jean@exemple.cd"})
+        self.assertRedirects(response, reverse("accounts:password_reset_done"))
