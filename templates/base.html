@@ -9,7 +9,8 @@
 
   <script src="{% static 'js/theme-init.js' %}"></script>
 
-  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&family=Plus+Jakarta+Sans:wght@700..800&display=swap">
@@ -20,7 +21,7 @@
 <body class="min-h-dvh bg-bg font-sans text-ink antialiased">
   <a href="#contenu" class="skip-link">Aller au contenu</a>
 
-  {% include "partials/_logo_defs.html" %}
+
   <div class="bg-scene" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="grain" aria-hidden="true"></div>
 

@@ -1,8 +1,8 @@
+{% load static %}
 <header class="site-header" data-header>
   <div class="wrap flex h-[72px] items-center gap-3">
     <a href="{% url 'core:home' %}" class="flex items-center gap-2.5 whitespace-nowrap font-display text-[17px] font-bold tracking-tight" aria-label="Global Service Congo, accueil">
-      <svg class="size-10 shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#gsc-ring-arcs"/><use href="#gsc-ring-core"/></svg>
-      <span class="hidden min-[420px]:inline">Global Service Congo</span>
+      <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="40" height="40" class="size-10 shrink-0 rounded-full">
     </a>
 
     <nav class="ml-6 hidden items-center gap-1 lg:flex" aria-label="Navigation principale">

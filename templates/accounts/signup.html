@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ heading }} · Global Service Congo{% endblock %}
 {% block site_header %}{% endblock %}
@@ -21,7 +22,7 @@
             <circle class="fill-r" cx="8.4" cy="74" r="1.1"/>
           </g>
         </svg>
-        <svg class="ring" viewBox="0 0 100 100"><g class="ring-spin"><use href="#gsc-ring-arcs"/></g><use href="#gsc-ring-core"/></svg>
+        <img class="ring" src="{% static 'img/logo-gsc-512.webp' %}" alt="" width="512" height="512">
       </div>
 
       <p class="pill mt-8"><span class="pill-dot"></span>Paiement protégé par séquestre</p>
