@@ -494,3 +494,43 @@
   .skill-chip:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
   .skill-chip[hidden] { display: none; }
 }
+
+/* -------------------------------------------------------- En-tête : page active et menu du compte */
+@layer components {
+  .nav-link.is-active { color: var(--gsc-ink); background: var(--gsc-line); }
+  .user-menu { position: relative; }
+  .user-menu summary { list-style: none; }
+  .user-menu summary::-webkit-details-marker { display: none; }
+  .avatar-btn { width: 40px; height: 40px; cursor: pointer; user-select: none; transition: box-shadow 0.2s; }
+  .avatar-btn:hover, .user-menu[open] .avatar-btn { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gsc-primary) 35%, transparent); }
+  .avatar-btn:focus-visible { outline: 2px solid var(--gsc-primary); outline-offset: 2px; }
+  .user-menu-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(260px, calc(100vw - 32px)); padding: 6px; background: var(--gsc-bg); box-shadow: var(--gsc-shadow); }
+  .user-menu-head { padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--gsc-line); }
+  .user-menu-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15px; color: var(--gsc-ink); }
+  .user-menu-link:hover { background: var(--gsc-line); }
+  .user-menu-link > span { color: var(--gsc-muted); }
+}
+
+/* -------------------------------------------------------- Accueil plus compact sur téléphone */
+@layer components {
+  @media (max-width: 767px) {
+    .section { padding-block: 44px; }
+    .section-head { margin-bottom: 24px; gap: 12px; }
+    .section-title { font-size: 1.6rem; }
+    .hero-visual { max-width: 220px; margin-inline: auto; }
+    .hero-visual .hc { display: none; }        /* les cartes flottantes : ordinateur seulement */
+    .route { gap: 18px; }
+    .route::before { left: 21px; }
+    .route-step { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; }
+    .route-dot { width: 44px; height: 44px; box-shadow: 0 0 0 4px var(--gsc-bg); }
+    .route-dot svg { width: 20px; height: 20px; }
+    .route-step h3 { margin-top: 2px; font-size: 17px; }
+    .route-step p { margin-top: 2px; font-size: 14px; }
+    .type-card { padding: 20px; gap: 10px; }
+    .type-card .type-list { display: none; }  /* le détail reste visible sur ordinateur */
+    .escrow .points { display: none; }
+    .flow-step { padding: 10px 12px; }
+    .cta { padding: 36px 20px; }
+    .chip { padding: 8px 14px; font-size: 14px; }
+  }
+}
