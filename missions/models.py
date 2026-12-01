@@ -106,6 +106,21 @@ class Mission(TimeStampedModel):
     def __str__(self):
         return self.title
 
+    # Couleur de la pastille de statut (classes CSS tag-…)
+    STATUS_COLORS = {
+        Status.OUVERTE: "green", Status.ATTENTE_PAIEMENT: "yellow", Status.EN_COURS: "blue",
+        Status.LIVREE: "blue", Status.VALIDEE: "green", Status.EN_LITIGE: "red", Status.ANNULEE: "muted",
+    }
+
+    @property
+    def status_color(self):
+        return self.STATUS_COLORS.get(self.status, "muted")
+
+    @property
+    def is_editable(self):
+        """Une mission ne se modifie (ou ne s'annule par son auteur) que tant qu'elle est ouverte."""
+        return self.status == self.Status.OUVERTE
+
     def clean(self):
         errors = {}
         if self.owner_id and not self.owner.can_publish_missions:

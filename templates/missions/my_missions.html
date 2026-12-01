@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Mes missions · Global Service Congo{% endblock %}
+
+{% block content %}
+<section class="wrap section">
+  <div class="section-head">
+    <div>
+      <h1 class="section-title">Mes missions</h1>
+      <p class="section-lead mt-2">Suivez vos missions publiées et leur avancement.</p>
+    </div>
+    <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow">Publier une mission</a>
+  </div>
+
+  {% if missions %}
+    <div class="grid gap-3">
+      {% for mission in missions %}
+        <article class="glass mission-row">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="tag tag-{{ mission.status_color }}">{{ mission.get_status_display }}</span>
+              <span class="text-[13px] text-muted">{{ mission.category }}</span>
+            </div>
+            <h2 class="mt-2 text-lg font-bold leading-snug">{{ mission.title }}</h2>
+            <p class="mission-meta mt-1">
+              <span>{% if mission.is_remote %}À distance{% else %}{{ mission.city }}{% if mission.district %} · {{ mission.district }}{% endif %}{% endif %}</span>
+              <span>Avant le {{ mission.deadline|date:"j F Y" }}</span>
+              <span>Publiée le {{ mission.created_at|date:"j F Y" }}</span>
+            </p>
+          </div>
+          <div class="mission-row-side">
+            <span class="font-display text-xl font-extrabold whitespace-nowrap">{{ mission.budget|floatformat:"-2" }} {{ mission.currency }}</span>
+            {% if mission.is_editable %}
+              <div class="flex gap-2">
+                <a href="{% url 'missions:update' mission.pk %}" class="btn btn-ghost px-4">Modifier</a>
+                <form method="post" action="{% url 'missions:cancel' mission.pk %}" data-confirm="Annuler cette mission ? Cette action est définitive.">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-ghost px-4 text-brand-red">Annuler</button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+      <nav class="pager" aria-label="Pages">
+        {% if page_obj.has_previous %}<a class="btn btn-ghost" href="?page={{ page_obj.previous_page_number }}">← Précédentes</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn btn-ghost" href="?page={{ page_obj.next_page_number }}">Suivantes →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="glass empty-state">
+      <span class="notice-icon mx-auto" style="--c: var(--gsc-b)">{% include "partials/_icon.html" with name="briefcase" %}</span>
+      <h2 class="mt-6 text-xl font-bold">Vous n'avez encore publié aucune mission</h2>
+      <p class="mx-auto mt-2 max-w-[28em] text-muted">Décrivez votre besoin en quelques minutes et recevez des propositions de prestataires.</p>
+      <a href="{% url 'missions:create' %}" class="btn btn-primary btn-glow mt-6">Publier ma première mission</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

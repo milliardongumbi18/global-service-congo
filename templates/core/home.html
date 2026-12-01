@@ -131,7 +131,7 @@
         <h2 class="section-title">Exemples de missions que vous pourrez publier</h2>
         <p class="section-lead mt-3">Petits travaux ou grands projets, sur place ou à distance, payés en USD ou en CDF.</p>
       </div>
-      <a href="{% url 'accounts:signup' 'client' %}" class="btn btn-ghost">Publier une mission</a>
+      <a href="{% if user.is_authenticated and user.can_publish_missions %}{% url 'missions:create' %}{% else %}{% url 'accounts:signup' 'client' %}{% endif %}" class="btn btn-ghost">Publier une mission</a>
     </div>
     <div class="mission-grid">
       {% for mission in missions %}

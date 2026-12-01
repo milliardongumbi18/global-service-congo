@@ -7,5 +7,6 @@ urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
     path("compte/", include("accounts.urls")),
     path("lieux/", include("locations.urls")),
+    path("missions/", include("missions.urls")),
     path("", include("core.urls")),
 ]

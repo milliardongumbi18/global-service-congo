@@ -222,4 +222,19 @@
     btn.setAttribute("aria-disabled", "true");
     btn.classList.add("is-loading");
   });
+  
+  /* 11. Confirmation avant une action définitive (ex. annuler une mission) */
+  document.addEventListener("submit", function (event) {
+    var message = event.target.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) event.preventDefault();
+  }, true);
+
+  /* 12. Case qui masque un groupe de champs (ex. « à distance » masque le lieu) */
+  document.querySelectorAll("[data-hides]").forEach(function (box) {
+    var target = document.querySelector(box.getAttribute("data-hides"));
+    if (!target) return;
+    function sync() { target.hidden = box.checked; }
+    box.addEventListener("change", sync);
+    sync();
+  });
 })();
