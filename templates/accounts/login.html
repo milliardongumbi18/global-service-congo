@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 
 {% block title %}Connexion · Global Service Congo{% endblock %}
-{% block site_header %}{% endblock %}
+{% block site_header %}{% include "partials/_header.html" with minimal=True %}{% endblock %}
 {% block site_footer %}{% endblock %}
 
 {% block content %}
 <div class="auth-page">
-  {% include "partials/_auth_topbar.html" %}
 
   {# ------------------------------------------------ Colonne formulaire #}
   <section class="auth-form-col">
     <div class="auth-form-inner rise">
-      <p class="pill"><span class="pill-dot"></span>Espace sécurisé</p>
-      <h1 class="mt-5 text-[clamp(2rem,4.2vw,2.8rem)] font-extrabold">Bienvenue sur <span class="text-gradient">GSC</span></h1>
+      {% include "partials/_auth_tabs.html" with active="login" %}
+      <h1 class="mt-8 text-[clamp(2rem,4.2vw,2.8rem)] font-extrabold">Bienvenue sur <span class="text-gradient">GSC</span></h1>
       <p class="mt-3 text-muted">Connectez-vous pour suivre vos missions, vos candidatures et vos paiements.</p>
 
       <form method="post" class="mt-8 grid gap-5">
@@ -29,7 +28,7 @@
         <button type="submit" class="btn btn-primary btn-glow w-full" data-loading-text="Connexion…">Se connecter</button>
       </form>
 
-      <p class="mt-6 text-center text-sm text-muted">Pas encore de compte ? <a href="{% url 'accounts:signup_choice' %}" class="font-semibold text-primary hover:underline">Créer un compte</a></p>
+      
 
       <ul class="auth-trust">
         <li>{% include "partials/_icon.html" with name="lock" %}Connexion chiffrée (HTTPS)</li>

@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}Trop de tentatives · Global Service Congo{% endblock %}
-{% block site_header %}{% endblock %}
+{% block site_header %}{% include "partials/_header.html" with minimal=True %}{% endblock %}
 {% block site_footer %}{% endblock %}
 
 {% block content %}
 <div class="auth-page is-single">
-  {% include "partials/_auth_topbar.html" %}
   <section class="auth-form-col">
     <div class="auth-form-inner rise">
       <span class="notice-icon" style="--c: var(--gsc-r)">{% include "partials/_icon.html" with name="lock" %}</span>

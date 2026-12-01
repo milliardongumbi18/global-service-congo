@@ -130,3 +130,11 @@ class AuthLayoutTests(TestCase):
     def test_bouton_afficher_mot_de_passe_sur_la_connexion(self):
         response = self.client.get(reverse("accounts:login"))
         self.assertContains(response, "data-password-toggle")
+        
+    def test_pages_auth_avec_onglets_et_sans_bouton_redondant(self):
+        for url in (reverse("accounts:login"), reverse("accounts:signup_choice"),
+                    reverse("accounts:signup", args=["client"])):
+            response = self.client.get(url)
+            self.assertContains(response, 'class="auth-tabs"')
+            # Pas de bouton « S'inscrire » dans l'en-tête quand on est déjà sur la connexion ou l'inscription
+            self.assertNotContains(response, "S'inscrire")

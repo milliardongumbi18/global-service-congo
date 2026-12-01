@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}Créer un compte · Global Service Congo{% endblock %}
-
+{% block site_header %}{% include "partials/_header.html" with minimal=True %}{% endblock %}
+{% block site_footer %}{% endblock %}
 {% block content %}
 <section class="wrap section">
+  <div class="mx-auto mb-10 max-w-[360px]">{% include "partials/_auth_tabs.html" with active="signup" %}</div>
   <div class="mx-auto max-w-[640px] text-center rise">
     <h1 class="text-[clamp(2rem,4.5vw,3rem)] font-extrabold">Quel type de compte voulez-vous créer ?</h1>
     <p class="mt-4 text-lg text-muted">Le type de compte ne pourra plus être modifié ensuite. Choisissez celui qui vous correspond.</p>
@@ -32,6 +34,6 @@
     </a>
   </div>
 
-  <p class="mt-10 text-center text-muted">Déjà inscrit ? <a href="{% url 'accounts:login' %}" class="font-semibold text-primary hover:underline">Se connecter</a></p>
+  
 </section>
 {% endblock %}
