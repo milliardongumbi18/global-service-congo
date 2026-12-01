@@ -282,7 +282,7 @@
   .choice-card { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 18px; border: 1px solid var(--gsc-line); background: var(--gsc-glass); transition: border-color 0.25s, transform 0.25s; }
   .choice-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 60%, var(--gsc-line)); }
   .choice-arrow { flex: none; width: 20px; height: 20px; margin-left: auto; color: var(--gsc-muted); }
-  
+
   .auth-visual-col { display: none; order: 2; position: relative; overflow: hidden; border-left: 1px solid var(--gsc-line); background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--gsc-primary) 16%, transparent), transparent 65%); }
   @media (min-width: 1024px) { .auth-visual-col { display: flex; align-items: center; justify-content: center; padding: 48px 4vw; } }
   @media (min-width: 1024px) { .auth-page.is-single { grid-template-columns: minmax(0, 1fr); } }
@@ -361,6 +361,16 @@
   .strength-hints li.is-ok::before { background: var(--gsc-g); }
 
   .btn.is-loading { opacity: 0.75; pointer-events: none; }
+}
+/* -------------------------------------------------- Missions (publication, liste) */
+@layer components {
+  textarea.input { min-height: 160px; resize: vertical; line-height: 1.55; }
+  .tag-muted { background: var(--gsc-line); color: var(--gsc-muted); }
+  .mission-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 20px 22px; }
+  .mission-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  @media (max-width: 600px) { .mission-row-side { width: 100%; align-items: flex-start; } }
+  .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; }
+  .empty-state { padding: clamp(32px, 6vw, 56px) 20px; text-align: center; }
 }
 /* -------------------------------------------------------------- Animations */
 @keyframes gsc-drift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(6vw, 4vh, 0) scale(1.08); } 100% { transform: translate3d(-4vw, 8vh, 0) scale(0.95); } }
