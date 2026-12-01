@@ -507,7 +507,7 @@
   .user-menu-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; width: min(260px, calc(100vw - 32px)); padding: 6px; background: var(--gsc-bg); box-shadow: var(--gsc-shadow); }
   .user-menu-head { padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--gsc-line); }
   .user-menu-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15px; color: var(--gsc-ink); }
-  .user-menu-link:hover { background: var(--gsc-line); }
+  .user-menu-link:hover, .user-menu-link.is-active { background: var(--gsc-line); }
   .user-menu-link > span { color: var(--gsc-muted); }
 }
 
@@ -517,8 +517,8 @@
     .section { padding-block: 44px; }
     .section-head { margin-bottom: 24px; gap: 12px; }
     .section-title { font-size: 1.6rem; }
-    .hero-visual { max-width: 220px; margin-inline: auto; }
-    .hero-visual .hc { display: none; }        /* les cartes flottantes : ordinateur seulement */
+    .hero-visual { max-width: 320px; margin-inline: auto; }
+    .hero-visual .hc { zoom: 0.68; }           /* cartes flottantes plus petites sur téléphone */
     .route { gap: 18px; }
     .route::before { left: 21px; }
     .route-step { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; }

@@ -48,7 +48,6 @@
               {% if user.can_apply_to_missions %}
                 <a class="user-menu-link" href="{% url 'missions:my_applications' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Mes candidatures</a>
               {% endif %}
-              <a class="user-menu-link lg:hidden" href="{% url 'profiles:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="globe" %}</span>Prestataires</a>
             </div>
           </details>
 
@@ -64,6 +63,26 @@
           <a href="{% url 'accounts:login' %}" class="nav-link font-semibold">Connexion</a>
           <a href="{% url 'accounts:signup_choice' %}" class="btn btn-primary btn-glow h-10 px-4">S'inscrire</a>
         {% endif %}
+      {% endif %}
+
+      {% if not minimal %}
+        {# Téléphone et tablette : la navigation principale dans un menu #}
+        <details class="user-menu lg:hidden" data-user-menu>
+          <summary class="icon-btn rounded-full" aria-label="Menu"><span class="size-5">{% include "partials/_icon.html" with name="menu" %}</span></summary>
+          <div class="glass user-menu-panel">
+            <div class="user-menu-head flex items-center gap-2.5">
+              <img src="{% static 'img/logo-gsc-160.webp' %}" alt="" width="32" height="32" class="size-8 rounded-full">
+              <p class="font-display font-bold">Global Service Congo</p>
+            </div>
+            <a class="user-menu-link {% if ns == 'missions' %}is-active{% endif %}" href="{% url 'missions:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="briefcase" %}</span>Missions</a>
+            <a class="user-menu-link {% if ns == 'profiles' %}is-active{% endif %}" href="{% url 'profiles:list' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="user" %}</span>Prestataires</a>
+            {% if user.is_authenticated %}
+              <a class="user-menu-link {% if page == 'core:dashboard' %}is-active{% endif %}" href="{% url 'core:dashboard' %}"><span class="size-[18px]">{% include "partials/_icon.html" with name="grid" %}</span>Tableau de bord</a>
+            {% else %}
+              <a class="user-menu-link" href="{% url 'core:home' %}#comment"><span class="size-[18px]">{% include "partials/_icon.html" with name="shield" %}</span>Comment ça marche</a>
+            {% endif %}
+          </div>
+        </details>
       {% endif %}
 
       <button type="button" class="icon-btn rounded-full" data-theme-toggle aria-label="Passer au thème clair">
