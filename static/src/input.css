@@ -204,8 +204,7 @@
   .hc { position: absolute; }
   .hc-mission { left: 0; bottom: 3%; width: min(340px, 86%); padding: 16px 18px; }
   .hc-apply { right: 0; top: 5%; width: min(260px, 68%); padding: 14px 16px; }
-  .hc-rating { right: 2%; bottom: 33%; padding: 10px 14px; }
-  @media (max-width: 479px) { .hc-rating { display: none; } }
+}
   @media (hover: none) {
     .hc-apply { animation: gsc-float 7s ease-in-out infinite; }
     .hc-mission { animation: gsc-float 9s ease-in-out -3s infinite; }
