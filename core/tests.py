@@ -40,7 +40,10 @@ class HomePageTests(TestCase):
         self.assertNotContains(self.response, "Grâce M.")
         self.assertNotContains(self.response, "candidatures")
         self.assertContains(self.response, "Exemples de missions")
-
+    def test_connexion_et_inscription_visibles_sur_mobile(self):
+        # Libellés courts affichés sur téléphone (la connexion ne doit pas être cachée dans le menu)
+        self.assertContains(self.response, "Connexion")
+        self.assertContains(self.response, "S'inscrire")
     @override_settings(PLATFORM_FEE_PERCENT=10)
     def test_montant_net_affiche_dans_le_bloc_sequestre(self):
         response = self.client.get(reverse("core:home"))
