@@ -558,3 +558,25 @@
   .file-input { padding: 8px; cursor: pointer; }
   .file-input::file-selector-button { margin-right: 12px; padding: 6px 12px; border: 0; border-radius: 8px; font-weight: 600; color: var(--gsc-ink); background: var(--gsc-line); cursor: pointer; }
 }
+
+/* -------------------------------------------------------- Photos de mission */
+@layer components {
+  .mission-card { overflow: hidden; }
+  .mission-card-img { display: block; width: calc(100% + 44px); max-width: none; margin: -22px -22px 2px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--gsc-surface); }
+  .mission-gallery { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+  .mission-photo { display: block; overflow: hidden; border-radius: 14px; border: 1px solid var(--gsc-line); }
+  .mission-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.3s; }
+  .mission-photo:hover img { transform: scale(1.03); }
+  .photo-edit-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .photo-edit { position: relative; width: 96px; cursor: pointer; text-align: center; font-size: 12px; color: var(--gsc-muted); }
+  .photo-edit img { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; border: 2px solid var(--gsc-line); transition: opacity 0.2s, border-color 0.2s; }
+  .photo-edit input { position: absolute; top: 6px; left: 6px; width: 18px; height: 18px; accent-color: var(--gsc-r); }
+  .photo-edit:has(input:checked) img { opacity: 0.4; border-color: var(--gsc-r); }
+  .photo-edit:has(input:checked) span { color: var(--gsc-r); font-weight: 600; }
+}
+
+/* -------------------------------------------------------- Accueil : plus gros budgets */
+@layer components {
+  .budget-row { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 10px; color: inherit; }
+  .budget-row:hover { background: var(--gsc-line); }
+}

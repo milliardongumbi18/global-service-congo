@@ -8,7 +8,7 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from .forms import ApplicationForm, MissionFilterForm, MissionForm
-from .models import Application, Mission
+from .models import Application, Mission, MissionPhoto
 from .services import DecisionImpossible, accepter_candidature, annuler_mission, refuser_candidature
 
 
@@ -30,7 +30,24 @@ class OwnMissionsMixin:
         return Mission.objects.filter(owner=self.request.user)
 
 
-class MissionCreateView(PublisherRequiredMixin, CreateView):
+def effacer_fichiers_apres_commit(noms):
+    """Supprime des fichiers du stockage, seulement si la transaction a réussi."""
+    stockage = MissionPhoto._meta.get_field("image").storage
+    for nom in noms:
+        transaction.on_commit(lambda nom=nom: stockage.delete(nom))
+
+
+class PhotosMixin:
+    """Enregistre la mission et ses photos ensemble (tout ou rien)."""
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            response = super().form_valid(form)
+            effacer_fichiers_apres_commit(form.save_photos())
+        return response
+
+
+class MissionCreateView(PublisherRequiredMixin, PhotosMixin, CreateView):
     form_class = MissionForm
     template_name = "missions/mission_form.html"
     success_url = reverse_lazy("missions:mine")
@@ -52,7 +69,7 @@ class MissionCreateView(PublisherRequiredMixin, CreateView):
         return response
 
 
-class MissionUpdateView(PublisherRequiredMixin, OwnMissionsMixin, UpdateView):
+class MissionUpdateView(PublisherRequiredMixin, OwnMissionsMixin, PhotosMixin, UpdateView):
     form_class = MissionForm
     template_name = "missions/mission_form.html"
     success_url = reverse_lazy("missions:mine")
@@ -113,8 +130,11 @@ class MissionDeleteView(PublisherRequiredMixin, View):
         if not mission.can_be_modified:
             messages.error(request, self.refus)
             return redirect("missions:mine")
+        photos = list(mission.photos.values_list("image", flat=True))
         try:
-            mission.delete()
+            with transaction.atomic():
+                mission.delete()  # les photos (lignes) partent avec la mission (CASCADE)…
+                effacer_fichiers_apres_commit(photos)  # …et leurs fichiers aussi
         except ProtectedError:
             # Une candidature est arrivée entre la vérification et la suppression : PROTECT bloque
             messages.error(request, self.refus)
@@ -132,7 +152,7 @@ class MissionListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        qs = Mission.objects.ouvertes().select_related("category", "city")
+        qs = Mission.objects.ouvertes().pour_cartes()
         self.filter_form = MissionFilterForm(self.request.GET)
         self.filter_form.is_valid()  # on garde les filtres valides, on ignore les autres
         data = getattr(self.filter_form, "cleaned_data", {})
@@ -174,7 +194,7 @@ class MissionDetailView(DetailView):
     context_object_name = "mission"
 
     def get_queryset(self):
-        return Mission.objects.visibles().select_related("category", "city", "owner")
+        return Mission.objects.visibles().select_related("category", "city", "owner").prefetch_related("photos")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -184,7 +204,7 @@ class MissionDetailView(DetailView):
             context["nb_candidatures"] = mission.applications.count()
         context["similaires"] = (
             Mission.objects.ouvertes().filter(category=mission.category)
-            .exclude(pk=mission.pk).select_related("category", "city")[:3]
+            .exclude(pk=mission.pk).pour_cartes()[:3]
         )
         user = self.request.user
         context["candidature"] = (

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Application, Category, InvalidTransition, Mission
+from .models import Application, Category, InvalidTransition, Mission, MissionPhoto
 from .services import annuler_mission
 
 
@@ -25,6 +25,18 @@ class ApplicationInline(admin.TabularInline):
         return False
 
 
+class MissionPhotoInline(admin.TabularInline):
+    """Photos de la mission : la modération peut les retirer."""
+
+    model = MissionPhoto
+    extra = 0
+    fields = ("image", "created_at")
+    readonly_fields = ("image", "created_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
 @admin.register(Mission)
 class MissionAdmin(admin.ModelAdmin):
     list_display = ("title", "owner", "category", "budget", "currency", "status", "is_hidden", "created_at")
@@ -35,7 +47,7 @@ class MissionAdmin(admin.ModelAdmin):
     # Le statut ne se modifie JAMAIS à la main : seulement via les actions, qui respectent le cycle de vie
     readonly_fields = ("status", "created_at", "updated_at")
     actions = ["masquer", "reafficher", "annuler"]
-    inlines = [ApplicationInline]
+    inlines = [MissionPhotoInline, ApplicationInline]
 
     @admin.action(description="Masquer les missions sélectionnées (modération)")
     def masquer(self, request, queryset):

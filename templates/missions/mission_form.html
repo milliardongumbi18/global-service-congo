@@ -17,7 +17,7 @@
       <li class="stepper-item" data-step-indicator><span class="stepper-num">3</span><span class="stepper-name">Lieu</span></li>
     </ol>
 
-    <form method="post" class="glass form-card mt-8 max-w-none" data-stepper>
+    <form method="post" enctype="multipart/form-data" class="glass form-card mt-8 max-w-none" data-stepper>
       {% csrf_token %}
       {% if form.non_field_errors %}
         <div class="form-alert mb-5" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
@@ -28,6 +28,23 @@
         {% include "partials/_field.html" with field=form.title %}
         {% include "partials/_field.html" with field=form.category %}
         {% include "partials/_field.html" with field=form.description %}
+        <div>
+          <label class="label" for="{{ form.photos.id_for_label }}">Photos <span class="font-normal text-muted">(facultatif)</span></label>
+          {% if form.supprimer_photos %}
+            <div class="photo-edit-grid mb-3">
+              {% for choice in form.supprimer_photos %}
+                <label class="photo-edit" title="Cocher pour retirer cette photo">
+                  {{ choice.tag }}
+                  <img src="{{ choice.data.value.instance.image.url }}" alt="Photo {{ forloop.counter }}" loading="lazy">
+                  <span>Retirer</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+          {{ form.photos }}
+          <p class="help">{{ form.photos.help_text }}</p>
+          {% for error in form.photos.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
         <div class="step-nav"><button type="button" class="btn btn-primary" data-step-next>Continuer</button></div>
       </fieldset>
 

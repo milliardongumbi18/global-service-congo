@@ -47,6 +47,10 @@ class MissionQuerySet(models.QuerySet):
         """Missions qui acceptent encore des candidatures."""
         return self.visibles().filter(status=Mission.Status.OUVERTE)
 
+    def pour_cartes(self):
+        """Tout ce qu'affiche une carte de mission, en 2 requêtes au total (pas une par carte)."""
+        return self.select_related("category", "city").prefetch_related("photos")
+
 
 class Mission(TimeStampedModel):
     class Status(models.TextChoices):
@@ -221,3 +225,22 @@ class Application(TimeStampedModel):
             errors.append("Cette mission n'accepte plus de candidatures.")
         if errors:
             raise ValidationError({NON_FIELD_ERRORS: errors})
+
+
+MAX_PHOTOS_MISSION = 3
+
+
+class MissionPhoto(models.Model):
+    """Photo d'une mission (3 au maximum). Toujours un WebP nettoyé par core/images.py."""
+
+    mission = models.ForeignKey(Mission, on_delete=models.CASCADE, related_name="photos", verbose_name="mission")
+    image = models.ImageField("photo", upload_to="missions/")
+    created_at = models.DateTimeField("ajoutée le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "photo de mission"
+        verbose_name_plural = "photos de mission"
+        ordering = ["created_at", "pk"]
+
+    def __str__(self):
+        return f"Photo de « {self.mission} »"
