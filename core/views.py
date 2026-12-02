@@ -49,12 +49,10 @@ def missions_mieux_payees():
 
 
 def prestataires_a_decouvrir(limite=4):
-    """Profils complets (métier, présentation, compétences), classés par critères RÉELS :
+    """Prestataires visibles (avec un métier ou un nom d'entreprise), classés par critères RÉELS :
     missions terminées, puis présence d'une photo, puis activité récente. Aucun classement payé ni inventé."""
     return (
         prestataires_visibles()
-        .filter(Q(freelance_profile__bio__gt="") | Q(company_profile__description__gt=""))
-        .filter(Q(freelance_profile__skills__isnull=False) | Q(company_profile__skills__isnull=False))
         .annotate(
             terminees=Count(
                 "applications", distinct=True,
