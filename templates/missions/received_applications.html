@@ -35,8 +35,13 @@
                   <span class="text-[13px] text-muted">{{ prestataire.get_account_type_display }}</span>
                 </div>
                 {# Seulement le nom public : ni email ni téléphone (vie privée) #}
-                <h2 class="mt-2 text-lg font-bold"><a href="{% url 'profiles:detail' prestataire.pk %}" class="hover:underline">{{ prestataire.public_name }}</a></h2>
-                {% if profil.headline %}<p class="text-sm text-muted">{{ profil.headline }}</p>{% endif %}
+                <div class="mt-3 flex items-center gap-3">
+                  {% include "partials/_avatar.html" with u=prestataire px=48 %}
+                  <div class="min-w-0">
+                    <h2 class="text-lg font-bold"><a href="{% url 'profiles:detail' prestataire.pk %}" class="hover:underline">{{ prestataire.public_name }}</a></h2>
+                    {% if profil.headline %}<p class="text-sm text-muted">{{ profil.headline }}</p>{% endif %}
+                  </div>
+                </div>
               </div>
               <div>
                 <p class="font-display text-2xl font-extrabold whitespace-nowrap">{{ candidature.proposed_amount|floatformat:"-2" }} {{ mission.currency }}</p>

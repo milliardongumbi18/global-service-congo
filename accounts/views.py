@@ -151,10 +151,10 @@ class ProfileEditView(LoginRequiredMixin, TemplateView):
 
     template_name = "accounts/profile_edit.html"
 
-    def get_forms(self, data=None):
+    def get_forms(self, data=None, files=None):
         # Copie fraîche depuis la base : un formulaire invalide ne modifie pas request.user (ni l'en-tête)
         user = User.objects.select_related("city").get(pk=self.request.user.pk)
-        account_form = AccountInfoForm(data, instance=user)
+        account_form = AccountInfoForm(data, files, instance=user)
         form_class = FORMULAIRES_PROFIL.get(user.account_type)
         profile = user.profile
         profile_form = form_class(data, instance=profile) if form_class and profile else None
@@ -165,7 +165,8 @@ class ProfileEditView(LoginRequiredMixin, TemplateView):
         return self.render_to_response(self.get_context_data(account_form=account_form, profile_form=profile_form))
 
     def post(self, request, *args, **kwargs):
-        account_form, profile_form = self.get_forms(request.POST)
+        account_form, profile_form = self.get_forms(request.POST, request.FILES)
+        ancienne_photo = account_form.instance.avatar.name  # pour supprimer l'ancien fichier après remplacement
         forms_valides = account_form.is_valid() and (profile_form is None or profile_form.is_valid())
         if not forms_valides:
             # On valide aussi le 2e formulaire pour afficher toutes les erreurs d'un coup
@@ -177,6 +178,11 @@ class ProfileEditView(LoginRequiredMixin, TemplateView):
             account_form.save()
             if profile_form is not None:
                 profile_form.save()  # enregistre aussi les compétences (ManyToMany)
+            nouvelle_photo = account_form.instance.avatar.name
+            if ancienne_photo and ancienne_photo != nouvelle_photo:
+                stockage = account_form.instance.avatar.storage
+                # Après validation de la transaction seulement : en cas d'échec, l'ancienne photo reste
+                transaction.on_commit(lambda: stockage.delete(ancienne_photo))
         messages.success(request, "Votre profil est enregistré.")
         return redirect("accounts:profile_edit")
 

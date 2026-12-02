@@ -14,6 +14,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from core.images import preparer_image
 from locations.forms import CountryCityFieldsMixin
 from locations.models import City, Country
 
@@ -212,12 +213,20 @@ class AccountInfoForm(CountryCityFieldsMixin, forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "phone", "city", "district")
+        fields = ("first_name", "last_name", "phone", "city", "district", "avatar")
         labels = {"first_name": "Prénom", "last_name": "Nom", "district": "Commune / quartier"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.setup_country_city(required=True)
+        # Photo publique : seulement pour les prestataires (un client n'a pas de profil public)
+        if not self.instance.can_apply_to_missions:
+            del self.fields["avatar"]
+        else:
+            est_entreprise = self.instance.account_type == User.AccountType.ENTREPRISE
+            self.fields["avatar"].label = "Logo de l'entreprise" if est_entreprise else "Photo de profil"
+            self.fields["avatar"].help_text = "JPEG, PNG ou WebP, 5 Mo maximum. Les informations cachées de la photo (position GPS…) sont supprimées."
+            self.fields["avatar"].widget.attrs["accept"] = "image/jpeg,image/png,image/webp"
         for name in ("first_name", "last_name", "phone"):
             self.fields[name].required = True
         self.fields["phone"].help_text = "Jamais affiché publiquement."
@@ -225,6 +234,13 @@ class AccountInfoForm(CountryCityFieldsMixin, forms.ModelForm):
         self.fields["district"].help_text = "Facultatif. N'est pas affiché sur votre profil public."
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "input")
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        # Nouveau fichier envoyé : on le nettoie. Sinon (photo actuelle conservée, ou retirée) : inchangé.
+        if avatar and hasattr(avatar, "content_type"):
+            return preparer_image(avatar, cote_max=400, carre=True)
+        return avatar
 
     def clean(self):
         cleaned = super().clean()
