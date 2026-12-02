@@ -61,6 +61,8 @@ class User(AbstractUser):
     )
     district = models.CharField("commune / quartier", max_length=80, blank=True)
     is_suspended = models.BooleanField("compte suspendu", default=False)
+    # Photo (freelance) ou logo (entreprise). Toujours un WebP nettoyé (core/images.py), nom aléatoire.
+    avatar = models.ImageField("photo ou logo", upload_to="avatars/", blank=True)
     accepted_terms_at = models.DateTimeField("conditions acceptées le", null=True, blank=True)
 
     USERNAME_FIELD = "email"
@@ -107,6 +109,13 @@ class User(AbstractUser):
             return getattr(self, "company_profile", None)
         return None
     
+    @property
+    def initials(self):
+        """Initiales affichées quand il n'y a pas de photo."""
+        nom = self.public_name if self.account_type == self.AccountType.ENTREPRISE else f"{self.first_name} {self.last_name}"
+        lettres = [mot[0] for mot in nom.split() if mot[:1].isalpha()]
+        return "".join(lettres[:2]).upper() or "?"
+
     @property
     def public_name(self):
         """Nom affiché publiquement : jamais l'email ni le téléphone (vie privée)."""

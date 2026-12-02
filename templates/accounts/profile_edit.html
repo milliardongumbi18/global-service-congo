@@ -16,7 +16,7 @@
       {% endif %}
     </div>
 
-    <form method="post" class="mt-8 grid gap-6" novalidate>
+    <form method="post" enctype="multipart/form-data" class="mt-8 grid gap-6" novalidate>
       {% csrf_token %}
 
       {% if profile_form %}
@@ -26,6 +26,22 @@
             <h2 class="text-lg font-bold">Votre profil public</h2>
             <p class="help mt-1">C'est ce que voient les clients avant de vous choisir.</p>
           </div>
+          {% if account_form.avatar %}
+            {% with champ=account_form.avatar %}
+              <div class="avatar-field">
+                {% include "partials/_avatar.html" with u=account_form.instance px=72 %}
+                <div class="min-w-0 flex-1">
+                  <label class="label" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+                  <input type="file" name="{{ champ.html_name }}" id="{{ champ.id_for_label }}" accept="image/jpeg,image/png,image/webp" class="input file-input">
+                  {% if account_form.instance.avatar %}
+                    <label class="check mt-2" for="{{ champ.html_name }}-clear_id"><input type="checkbox" name="{{ champ.html_name }}-clear" id="{{ champ.html_name }}-clear_id"><span>Retirer la photo actuelle</span></label>
+                  {% endif %}
+                  <p class="help">{{ champ.help_text }}</p>
+                  {% for error in champ.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+              </div>
+            {% endwith %}
+          {% endif %}
           {% if profile_form.title %}
             {% include "partials/_field.html" with field=profile_form.title %}
             {% include "partials/_field.html" with field=profile_form.bio %}

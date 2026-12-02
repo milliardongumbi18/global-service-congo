@@ -6,9 +6,12 @@
       {% if profil.is_available %}<span class="tag tag-green">Disponible</span>{% else %}<span class="tag tag-muted">Indisponible</span>{% endif %}
     {% endif %}
   </div>
-  <div>
-    <h3 class="text-[17px] font-bold leading-snug">{{ prestataire.public_name }}</h3>
-    {% if profil.headline %}<p class="text-sm text-muted">{{ profil.headline }}</p>{% endif %}
+  <div class="flex items-center gap-3">
+    {% include "partials/_avatar.html" with u=prestataire px=48 %}
+    <div class="min-w-0">
+      <h3 class="truncate text-[17px] font-bold leading-snug">{{ prestataire.public_name }}</h3>
+      {% if profil.headline %}<p class="truncate text-sm text-muted">{{ profil.headline }}</p>{% endif %}
+    </div>
   </div>
   {% with competences=profil.skills.all %}
     {% if competences %}

@@ -1,0 +1,8 @@
+{# Photo ou initiales. Paramètres : u (utilisateur), px (taille en pixels, 40 par défaut) #}
+{% with taille=px|default:40 %}
+  {% if u.avatar %}
+    <img src="{{ u.avatar.url }}" alt="" width="{{ taille }}" height="{{ taille }}" loading="lazy" decoding="async" class="avatar-img" style="width: {{ taille }}px; height: {{ taille }}px">
+  {% else %}
+    <span class="avatar" style="width: {{ taille }}px; height: {{ taille }}px; font-size: calc({{ taille }}px * 0.36)" aria-hidden="true">{{ u.initials }}</span>
+  {% endif %}
+{% endwith %}

@@ -194,6 +194,16 @@ if not DEBUG:
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
     }
 
+# Images des utilisateurs : sur Cloudinary dès que CLOUDINARY_URL est défini (production).
+# En local et dans les tests : dossier media/ (ne mets PAS CLOUDINARY_URL dans ton .env local).
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+if CLOUDINARY_URL:
+    STORAGES = {
+        "default": {"BACKEND": "core.storage.CloudinaryStorage"},
+        "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"}
+        if not DEBUG else {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
 # Journaux : sans ça, avec DEBUG=False, les erreurs 500 n'apparaîtraient nulle part sur Render
 LOGGING = {
     "version": 1,

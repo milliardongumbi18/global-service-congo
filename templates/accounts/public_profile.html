@@ -11,8 +11,13 @@
         <span class="tag tag-blue">{{ prestataire.get_account_type_display }}</span>
         {% if profil.is_available %}<span class="tag tag-green">Disponible</span>{% elif profil.title %}<span class="tag tag-muted">Indisponible pour le moment</span>{% endif %}
       </div>
-      <h1 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold">{{ prestataire.public_name }}</h1>
-      {% if profil.headline %}<p class="mt-1 text-lg text-muted">{{ profil.headline }}</p>{% endif %}
+      <div class="mt-4 flex items-center gap-4">
+        {% include "partials/_avatar.html" with u=prestataire px=88 %}
+        <div class="min-w-0">
+          <h1 class="text-[clamp(1.6rem,4vw,2.6rem)] font-extrabold leading-tight">{{ prestataire.public_name }}</h1>
+          {% if profil.headline %}<p class="mt-1 text-lg text-muted">{{ profil.headline }}</p>{% endif %}
+        </div>
+      </div>
 
       <h2 class="mt-10 text-lg font-bold">Présentation</h2>
       {% if profil.presentation %}
