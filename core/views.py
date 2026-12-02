@@ -2,9 +2,11 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count, Q
+from django.db.models import Case, Count, F, IntegerField, Q, Value, When
 from django.views.generic import TemplateView
 
+from accounts.views import prestataires_visibles
+from core.choices import Currency
 from missions.models import Application, Mission
 
 from .money import montant_net_prestataire
@@ -36,6 +38,36 @@ MISSIONS_EXEMPLES = [
      "couleur": "red", "lieu": "À distance", "delai": "1 semaine", "budget": "90 USD"},
 ]
 
+def missions_mieux_payees():
+    """Les 3 plus gros budgets ouverts, PAR DEVISE : on ne compare jamais des USD et des CDF."""
+    groupes = []
+    for devise, libelle in Currency.choices:
+        missions = list(Mission.objects.ouvertes().filter(currency=devise).select_related("category").order_by("-budget")[:3])
+        if missions:
+            groupes.append({"devise": devise, "libelle": libelle, "missions": missions})
+    return groupes
+
+
+def prestataires_a_decouvrir(limite=4):
+    """Profils complets (métier, présentation, compétences), classés par critères RÉELS :
+    missions terminées, puis présence d'une photo, puis activité récente. Aucun classement payé ni inventé."""
+    return (
+        prestataires_visibles()
+        .filter(Q(freelance_profile__bio__gt="") | Q(company_profile__description__gt=""))
+        .filter(Q(freelance_profile__skills__isnull=False) | Q(company_profile__skills__isnull=False))
+        .annotate(
+            terminees=Count(
+                "applications", distinct=True,
+                filter=Q(applications__status=Application.Status.ACCEPTEE, applications__mission__status=Mission.Status.VALIDEE),
+            ),
+            a_une_photo=Case(When(avatar="", then=Value(0)), default=Value(1), output_field=IntegerField()),
+        )
+        .select_related("city", "freelance_profile", "company_profile")
+        .prefetch_related("freelance_profile__skills", "company_profile__skills")
+        .order_by("-terminees", "-a_une_photo", F("last_login").desc(nulls_last=True))[:limite]
+    )
+
+
 class HomeView(TemplateView):
     """Page d'accueil publique."""
 
@@ -50,7 +82,9 @@ class HomeView(TemplateView):
             commission_pct=settings.PLATFORM_FEE_PERCENT,
             exemple_montant=exemple,
             exemple_net=montant_net_prestataire(exemple),
-            missions_recentes=Mission.objects.ouvertes().select_related("category", "city")[:6],
+            missions_recentes=Mission.objects.ouvertes().pour_cartes()[:6],
+            mieux_payees=missions_mieux_payees(),
+            prestataires=prestataires_a_decouvrir(),
         )
         return context
 
@@ -105,7 +139,7 @@ def donnees_prestataire(user):
         # Missions ouvertes où l'utilisateur n'a pas encore candidaté (et qui ne sont pas les siennes)
         "suggestions": (
             Mission.objects.ouvertes().exclude(owner=user).exclude(applications__applicant=user)
-            .select_related("category", "city")[:3]
+            .pour_cartes()[:3]
         ),
     }
 

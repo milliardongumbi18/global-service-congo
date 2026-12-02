@@ -66,3 +66,26 @@ class NormalisationTests(TestCase):
         self.assertEqual(normaliser("  Électricité   Générale "), "electricite generale")
         self.assertEqual(normaliser("Réparation d'ordinateurs"), "reparation d'ordinateurs")
         self.assertEqual(normaliser(""), "")
+
+class AccueilDonneesReellesTests(TestCase):
+    """Les sections « plus gros budgets » et « prestataires à découvrir » n'affichent que du réel."""
+
+    def test_sections_absentes_sans_donnees(self):
+        response = self.client.get(reverse("core:home"))
+        self.assertNotContains(response, "Les plus gros budgets")
+        self.assertNotContains(response, "Prestataires à découvrir")
+
+    def test_plus_gros_budgets_par_devise(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from accounts.models import User
+        from missions.models import Category, Mission
+
+        owner = User.objects.create_user(email="c@x.cd", password=None, account_type=User.AccountType.CLIENT)
+        commun = {"owner": owner, "description": "…", "category": Category.objects.first(), "is_remote": True,
+                  "deadline": timezone.localdate() + timedelta(days=7)}
+        Mission.objects.create(title="Gros chantier", budget=900, currency="USD", **commun)
+        Mission.objects.create(title="Petit service", budget=500000, currency="CDF", **commun)
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, "Les plus gros budgets")
+        self.assertContains(response, "En Dollar")  # libellé de la devise, si présent

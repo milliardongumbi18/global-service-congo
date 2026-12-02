@@ -1,5 +1,8 @@
 {# Carte de mission cliquable (liste, accueil, missions similaires) #}
 <a href="{% url 'missions:detail' mission.pk %}" class="glass spot mission-card mission-link">
+  {% with photo=mission.photos.all.0 %}
+    {% if photo %}<img src="{{ photo.image.url }}" alt="" loading="lazy" decoding="async" class="mission-card-img">{% endif %}
+  {% endwith %}
   <span class="tag tag-blue self-start">{{ mission.category }}</span>
   <h3 class="text-[17px] font-bold leading-snug">{{ mission.title }}</h3>
   <div class="mission-meta">

@@ -1,14 +1,43 @@
 from django import forms
+from django.core.exceptions import ValidationError
 from django.utils import timezone
+
+from core.images import preparer_image
 
 from core.choices import Currency
 from locations.forms import CountryCityFieldsMixin
 from locations.models import City
 
-from .models import Application, Category, Mission
+from .models import MAX_PHOTOS_MISSION, Application, Category, Mission, MissionPhoto
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.FileField):
+    """Champ qui accepte plusieurs fichiers (méthode recommandée par la documentation Django)."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        fichiers = data if isinstance(data, (list, tuple)) else ([data] if data else [])
+        return [super(MultipleImageField, self).clean(f, initial) for f in fichiers]
 
 
 class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
+    photos = MultipleImageField(
+        label="Photos", required=False,
+        help_text=f"Facultatif, {MAX_PHOTOS_MISSION} au maximum (JPEG, PNG ou WebP, 5 Mo chacune). "
+        "Les informations cachées des photos (position GPS…) sont supprimées.",
+    )
+    supprimer_photos = forms.ModelMultipleChoiceField(
+        label="Photos à retirer", queryset=MissionPhoto.objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+
     class Meta:
         model = Mission
         fields = ("title", "category", "description", "budget", "currency", "deadline", "is_remote", "city", "district")
@@ -39,18 +68,44 @@ class MissionForm(CountryCityFieldsMixin, forms.ModelForm):
         self.fields["is_remote"].widget.attrs["data-hides"] = "#champs-lieu"
         self.fields["district"].help_text = "Facultatif. Ex. Gombe, Limete."
 
+        # Protection IDOR : on ne peut retirer QUE les photos de cette mission
+        if self.instance.pk:
+            self.fields["supprimer_photos"].queryset = self.instance.photos.all()
+        else:
+            del self.fields["supprimer_photos"]
+
+        self.fields["photos"].widget.attrs["class"] = "input file-input"
         for name, field in self.fields.items():
-            if name != "is_remote":
+            if name not in ("is_remote", "supprimer_photos"):
                 field.widget.attrs.setdefault("class", "input")
+
+    def clean_photos(self):
+        fichiers = self.cleaned_data.get("photos") or []
+        return [preparer_image(f, cote_max=1280) for f in fichiers]  # nettoyage EXIF + WebP, une par une
 
     def clean(self):
         cleaned = super().clean()
+        # Limite de 3 photos : celles qui restent + les nouvelles
+        deja = self.instance.photos.count() if self.instance.pk else 0
+        retirees = len(cleaned.get("supprimer_photos") or [])
+        if deja - retirees + len(cleaned.get("photos") or []) > MAX_PHOTOS_MISSION:
+            self.add_error("photos", f"{MAX_PHOTOS_MISSION} photos au maximum par mission.")
         self.clean_country_city(cleaned)
         if cleaned.get("is_remote"):
             # À distance : on n'enregistre pas de lieu
             cleaned["city"] = None
             cleaned["district"] = ""
         return cleaned
+
+    def save_photos(self):
+        """À appeler après l'enregistrement de la mission. Renvoie les fichiers à effacer du stockage."""
+        a_effacer = []
+        for photo in self.cleaned_data.get("supprimer_photos") or []:
+            a_effacer.append(photo.image.name)
+            photo.delete()
+        for fichier in self.cleaned_data.get("photos") or []:
+            MissionPhoto.objects.create(mission=self.instance, image=fichier)
+        return a_effacer
 
 
 class ApplicationForm(forms.ModelForm):

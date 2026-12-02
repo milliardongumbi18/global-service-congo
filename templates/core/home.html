@@ -163,6 +163,55 @@
   </div>
 </section>
 
+{# ----------------------------------------------------- Plus gros budgets (vraies missions, par devise) #}
+{% if mieux_payees %}
+<section class="section pt-0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 class="section-title">Les plus gros budgets</h2>
+      <a href="{% url 'missions:list' %}" class="btn btn-ghost">Tout voir</a>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2">
+      {% for groupe in mieux_payees %}
+        <div class="glass p-4 sm:p-5 reveal">
+          <p class="mb-2 text-sm font-semibold text-muted">En {{ groupe.libelle }}</p>
+          <ol class="grid gap-1">
+            {% for mission in groupe.missions %}
+              <li>
+                <a href="{% url 'missions:detail' mission.pk %}" class="budget-row">
+                  <span class="min-w-0 flex-1 truncate font-semibold">{{ mission.title }}</span>
+                  <span class="whitespace-nowrap font-display font-extrabold">{{ mission.budget|floatformat:"-2" }} {{ groupe.devise }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ----------------------------------------------------- Prestataires à découvrir (critères réels) #}
+{% if prestataires %}
+<section class="section pt-0">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <h2 class="section-title">Prestataires à découvrir</h2>
+        <p class="section-lead mt-2">Profils complets, les plus expérimentés d'abord.</p>
+      </div>
+      <a href="{% url 'profiles:list' %}" class="btn btn-ghost">Tout voir</a>
+    </div>
+    <div class="mission-grid">
+      {% for prestataire in prestataires %}
+        <div class="contents {% if forloop.counter > 2 %}max-md:hidden{% endif %}">{% include "accounts/_provider_card.html" %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
 {# ----------------------------------------------------- Types de compte #}
 <section id="prestataires" class="section pt-0">
   <div class="wrap">

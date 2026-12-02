@@ -16,6 +16,18 @@
       <h1 class="mt-4 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold">{{ mission.title }}</h1>
       <p class="mt-2 text-sm text-muted">Publiée il y a {{ mission.created_at|timesince }}</p>
 
+      {% with photos=mission.photos.all %}
+        {% if photos %}
+          <div class="mission-gallery mt-6">
+            {% for photo in photos %}
+              <a href="{{ photo.image.url }}" target="_blank" rel="noopener" class="mission-photo">
+                <img src="{{ photo.image.url }}" alt="Photo {{ forloop.counter }} de la mission" loading="lazy" decoding="async">
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
       <h2 class="mt-10 text-lg font-bold">Description</h2>
       {# linebreaksbr échappe le texte (protection XSS) et garde les retours à la ligne #}
       <div class="prose-text mt-3">{{ mission.description|linebreaksbr }}</div>
