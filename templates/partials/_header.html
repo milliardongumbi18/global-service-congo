@@ -19,7 +19,7 @@
         {% if user.is_authenticated %}
           {# Profil : menu du compte #}
           <details class="user-menu" data-user-menu>
-            <summary class="avatar avatar-btn" aria-label="Menu du compte">{{ user.first_name|slice:":1"|upper|default:"?" }}{{ user.last_name|slice:":1"|upper }}</summary>
+            <summary class="avatar-btn" aria-label="Menu du compte">{% include "partials/_avatar.html" with u=user px=40 %}</summary>
             <div class="glass user-menu-panel">
               <div class="user-menu-head">
                 <p class="truncate font-semibold">{{ user.public_name }}</p>
