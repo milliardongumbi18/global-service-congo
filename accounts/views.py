@@ -174,15 +174,22 @@ class ProfileEditView(LoginRequiredMixin, TemplateView):
                 profile_form.is_valid()
             messages.error(request, "Certaines informations sont à corriger.")
             return self.render_to_response(self.get_context_data(account_form=account_form, profile_form=profile_form))
-        with transaction.atomic():  # les deux enregistrements réussissent ensemble, ou aucun
-            account_form.save()
-            if profile_form is not None:
-                profile_form.save()  # enregistre aussi les compétences (ManyToMany)
-            nouvelle_photo = account_form.instance.avatar.name
-            if ancienne_photo and ancienne_photo != nouvelle_photo:
-                stockage = account_form.instance.avatar.storage
-                # Après validation de la transaction seulement : en cas d'échec, l'ancienne photo reste
-                transaction.on_commit(lambda: stockage.delete(ancienne_photo))
+        try:
+            with transaction.atomic():  # les deux enregistrements réussissent ensemble, ou aucun
+                account_form.save()
+                if profile_form is not None:
+                    profile_form.save()  # enregistre aussi les compétences (ManyToMany)
+                nouvelle_photo = account_form.instance.avatar.name
+                if ancienne_photo and ancienne_photo != nouvelle_photo:
+                    stockage = account_form.instance.avatar.storage
+                    # Après validation de la transaction seulement : en cas d'échec, l'ancienne photo reste
+                    transaction.on_commit(lambda: stockage.delete(ancienne_photo))
+        except Exception:
+            # Typiquement : le service d'images (Cloudinary) refuse ou ne répond pas.
+            # L'utilisateur voit un message clair au lieu d'une erreur 500 ; la cause exacte va dans les journaux.
+            logger.exception("Échec de l'enregistrement du profil de l'utilisateur %s", request.user.pk)
+            messages.error(request, "La photo n'a pas pu être envoyée pour le moment. Réessayez, ou enregistrez sans photo.")
+            return redirect("accounts:profile_edit")
         messages.success(request, "Votre profil est enregistré.")
         return redirect("accounts:profile_edit")
 

@@ -107,3 +107,14 @@ class PhotoProfilTests(TestCase):
         client = User.objects.create_user(email="c@x.cd", password=None, account_type=User.AccountType.CLIENT)
         self.client.force_login(client)
         self.assertNotContains(self.client.get(self.url), "Photo de profil")
+
+    def test_panne_du_stockage_donne_un_message_et_pas_une_erreur_500(self):
+        from unittest import mock
+
+        stockage = User._meta.get_field("avatar").storage
+        with mock.patch.object(stockage, "save", side_effect=RuntimeError("service indisponible")), \
+                self.assertLogs("accounts.views", level="ERROR"):
+            response = self.client.post(self.url, self.donnees(avatar=televerse(image_jpeg())), follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "La photo n&#x27;a pas pu être envoyée")
+        self.assertEqual(User.objects.get(pk=self.freelance.pk).avatar.name, "")

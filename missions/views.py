@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import IntegrityError, transaction
@@ -37,13 +39,22 @@ def effacer_fichiers_apres_commit(noms):
         transaction.on_commit(lambda nom=nom: stockage.delete(nom))
 
 
+logger = logging.getLogger(__name__)
+
+
 class PhotosMixin:
     """Enregistre la mission et ses photos ensemble (tout ou rien)."""
 
     def form_valid(self, form):
-        with transaction.atomic():
-            response = super().form_valid(form)
-            effacer_fichiers_apres_commit(form.save_photos())
+        try:
+            with transaction.atomic():
+                response = super().form_valid(form)
+                effacer_fichiers_apres_commit(form.save_photos())
+        except Exception:
+            # Le service d'images ne répond pas : rien n'est enregistré, message clair, cause dans les journaux
+            logger.exception("Échec de l'enregistrement d'une mission avec photos")
+            form.add_error("photos", "Les photos n'ont pas pu être envoyées pour le moment. Réessayez, ou publiez sans photo.")
+            return self.form_invalid(form)
         return response
 
 
