@@ -196,7 +196,14 @@ if not DEBUG:
 
 # Images des utilisateurs : sur Cloudinary dès que CLOUDINARY_URL est défini (production).
 # En local et dans les tests : dossier media/ (ne mets PAS CLOUDINARY_URL dans ton .env local).
-CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="").strip()
+if CLOUDINARY_URL and (not CLOUDINARY_URL.startswith("cloudinary://") or "<" in CLOUDINARY_URL):
+    # Erreur claire au démarrage plutôt qu'une erreur 500 au premier envoi de photo
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "CLOUDINARY_URL invalide : la valeur doit commencer par cloudinary:// (sans « CLOUDINARY_URL= » "
+        "devant) et ne pas contenir <your_api_key> ni <your_api_secret>."
+    )
 if CLOUDINARY_URL:
     STORAGES = {
         "default": {"BACKEND": "core.storage.CloudinaryStorage"},
